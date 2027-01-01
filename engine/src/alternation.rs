@@ -152,7 +152,7 @@ fn inflected<'a>(lang: &'a Language, cat: &Catalogue) -> Vec<Made<'a>> {
         (Host::Verb, PartOfSpeech::Verb),
     ] {
         let mut specs: Vec<(Vec<&Exponent>, Spec)> = Vec::new();
-        for spec in morphology.cell_specs(host) {
+        for spec in morphology.cell_specs(host, None) {
             let overt: Vec<&Exponent> = morphology
                 .exponents_for(host, None, &spec)
                 .into_iter()
@@ -327,7 +327,7 @@ fn stem_changes(lang: &Language, cat: &Catalogue) -> Vec<AlternationExample> {
             let particles = c.words.len().saturating_sub(1);
             let inside = &c.morphemes[..c.morphemes.len().saturating_sub(particles)];
             let own = inside.iter().find(|m| !affix(m))?;
-            let categories = morphology.host_categories(p.host);
+            let categories = morphology.categories_of(p.host, p.person);
             let grams = categories
                 .iter()
                 .map(|s| s.category)

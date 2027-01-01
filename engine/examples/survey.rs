@@ -8,7 +8,7 @@ use std::ops::AddAssign;
 
 use conlang_engine::grammar::construction::Linker;
 use conlang_engine::grammar::functions::ModalRange;
-use conlang_engine::grammar::terms::{Category, Host};
+use conlang_engine::grammar::terms::{Category, Host, INCLUSIVE};
 use conlang_engine::grammar::{Lever, Process};
 use conlang_engine::history::{
     ChangeKind, FormationChange, GrammarEvent, History, ProsodyChange, Successor, possible_laws,
@@ -141,6 +141,61 @@ fn measure_universals(l: &Language, mut add: impl FnMut(&str, String)) {
     if has(Category::Gender) || has(Category::VerbGender) {
         add("gender language has number", yes(has(Category::Number)));
     }
+    // 30A by 44A, 39A and 40A, 34A by 35A, and 45A.
+    if m.sorts_nouns() {
+        add(
+            "gender language has gender in pronouns",
+            yes(has(Category::PronounGender)),
+        );
+    } else {
+        add(
+            "language without gender has it in pronouns",
+            yes(has(Category::PronounGender)),
+        );
+    }
+    let values = |c: Category| m.system(c).map(|s| &s.values[..]).unwrap_or_default();
+    let list = |c: Category| {
+        let all: Vec<&str> = values(c).iter().map(|g| g.0.as_str()).collect();
+        if all.is_empty() {
+            "none".to_owned()
+        } else {
+            all.join("/")
+        }
+    };
+    add("numbers of pronouns", list(Category::PronounNumber));
+    let dual = |c: Category| {
+        let all = values(c).iter();
+        all.into_iter()
+            .any(|g| g.0.trim_start_matches(char::is_numeric).starts_with("DU"))
+    };
+    if dual(Category::Number) {
+        add(
+            "dual of nouns is in pronouns",
+            yes(dual(Category::PronounNumber)),
+        );
+    }
+    if dual(Category::PronounNumber) && has(Category::Agreement) {
+        add(
+            "dual of pronouns is on the verb",
+            yes(dual(Category::Agreement)),
+        );
+    }
+    let inclusive = l.lexicon.for_concept(INCLUSIVE).is_some();
+    let agrees = if has(Category::Agreement) {
+        "with"
+    } else {
+        "without"
+    };
+    add(
+        &format!("inclusive 'we', {agrees} agreement"),
+        yes(inclusive),
+    );
+    if inclusive && has(Category::Agreement) {
+        add(
+            "inclusive 'we' is on the verb",
+            yes(l.grammar.has_clusivity()),
+        );
+    }
     for (name, c) in [("tense", Category::Tense), ("aspect", Category::Aspect)] {
         let values = m.system(c).map(|s| {
             let glosses: Vec<&str> = s.values.iter().map(|g| g.0.as_str()).collect();
@@ -236,6 +291,19 @@ fn inflection_events(h: &History) -> BTreeSet<&'static str> {
         GrammarEvent::CategoryLost {
             category: Category::PronounCase,
         } => Some("case of pronouns lost"),
+        GrammarEvent::CategoryLost {
+            category: Category::PronounGender,
+        } => Some("gender of pronouns lost"),
+        GrammarEvent::CategoryLost {
+            category: Category::PronounNumber,
+        } => Some("number of pronouns lost"),
+        GrammarEvent::Grammaticalized {
+            category: Category::PronounNumber,
+            ..
+        } => Some("number of pronouns arose"),
+        GrammarEvent::PronounsShowGender { .. } => Some("gender of pronouns arose"),
+        GrammarEvent::InclusiveArose { .. } => Some("inclusive 'we' arose"),
+        GrammarEvent::InclusiveLost { .. } => Some("inclusive 'we' lost"),
         GrammarEvent::StemChanged { .. } => Some("stem change arose"),
         GrammarEvent::SuppletionArose { .. } => Some("suppletion arose"),
         GrammarEvent::SuppletionLost { .. } => Some("suppletion lost"),
@@ -381,7 +449,7 @@ fn features(l: &Language) -> Vec<&'static str> {
         out.push("tone rules");
     }
     let m = &l.grammar.morphology;
-    if m.gender.is_some() {
+    if m.sorts_nouns() {
         out.push("gender");
     }
     if !m.classes.is_empty() {
@@ -445,7 +513,8 @@ fn measure_branch(h: &History, tally: &mut Tally) {
             add(&format!("{kind} loan shows its age"), shows.to_owned());
         }
     }
-    add("words lost with a land", h.lexical_losses.len().to_string());
+    let losses = h.lexical_losses.iter().filter(|l| l.concept.0 != INCLUSIVE);
+    add("words lost with a land", losses.count().to_string());
     for c in &h.formation_changes {
         let what = match c {
             FormationChange::AffixLost { form, .. } if form.0.is_empty() => "affix worn away",

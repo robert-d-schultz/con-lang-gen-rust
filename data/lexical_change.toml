@@ -488,3 +488,10 @@ shifts = [
     { from = "gift", to = "debt" },  # a guess
     { from = "gift", to = "trade" },  # a guess
 ]
+
+# A 'we' that takes in the one spoken to comes up beside the other, and falls
+# out of use. The rates are guesses that keep to its share in WALS 39A (63
+# languages of 200).
+[inclusive]
+arises_per_millennium = 0.02
+lost_per_millennium = 0.045

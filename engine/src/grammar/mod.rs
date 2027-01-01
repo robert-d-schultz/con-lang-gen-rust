@@ -23,7 +23,7 @@ use crate::phonology::harmony::Harmony;
 use crate::phonology::segment::Segment;
 use crate::phonology::word::{Morph, Tone, Word};
 use crate::rng::{Probability, Stream};
-use catalogue::{GrammarData, Traits};
+use catalogue::{GrammarData, PronounData, Traits};
 use functions::{Auxiliary, FunctionData, Means, Modal, Range, Reference};
 pub use inflection::{
     Ending, EndingRule, GenderRules, InflectionClass, MeaningRule, Process, SoundPair, StemPlace,
@@ -31,7 +31,7 @@ pub use inflection::{
 };
 use inflection::{draw_classes, draw_gender, draw_reduplication};
 pub use syntax::{Lever, Niche, Rival, Role, Setting, Syntax};
-use terms::{Alignment, BasicOrder, Category, Host, MorphType, PolarQuestion};
+use terms::{Alignment, BasicOrder, Category, Host, INCLUSIVE, MorphType, Person, PolarQuestion};
 
 /// How a category is expressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -240,7 +240,8 @@ pub struct Morpheme {
 /// One cell of a paradigm.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Cell {
-    /// The value of every category of the host.
+    /// The value of every category of the word, in the order of
+    /// [`Morphology::categories_of`].
     pub grams: Vec<Gram>,
     /// The surface words (more than one when particles are used).
     pub words: Vec<Word>,
@@ -253,6 +254,10 @@ pub struct Cell {
 pub struct Paradigm {
     pub lexeme: LexemeId,
     pub host: Host,
+    /// The person, if it is a personal pronoun: it says which categories the
+    /// word shows ([`Category::is_of`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub person: Option<Person>,
     pub cells: Vec<Cell>,
 }
 
@@ -800,7 +805,7 @@ fn pick_ref(rng: &mut Stream, items: &[Weighted<ConceptId>]) -> Option<ConceptId
 }
 
 impl Grammar {
-    /// Whether verbs tell an inclusive from an exclusive 'we'.
+    /// Whether verbs tell an inclusive from an exclusive 'we' in agreement.
     #[must_use]
     pub fn has_clusivity(&self) -> bool {
         self.morphology
@@ -846,7 +851,7 @@ impl Grammar {
     fn contrasts(&self, category: Category) -> Vec<BTreeMap<&Gram, &[Word]>> {
         let mut out = Vec::new();
         for p in &self.paradigms {
-            let systems = self.morphology.host_categories(p.host);
+            let systems = self.morphology.categories_of(p.host, p.person);
             let Some(at) = systems.iter().position(|s| s.category == category) else {
                 continue;
             };
@@ -971,6 +976,11 @@ fn paradigm_lexemes<'a>(
     out
 }
 
+/// The person of a word, if it is a personal pronoun.
+pub(crate) fn person_of(host: Host, concepts: &[ConceptId]) -> Option<Person> {
+    Person::of(concepts).filter(|_| host == Host::Pronoun)
+}
+
 /// Fills in the sample paradigms, once every word has its form, its gender
 /// and its class.
 pub fn show(
@@ -985,14 +995,16 @@ pub fn show(
         .map(|(lexeme, host)| {
             let concept = lexeme.concepts.first().and_then(|c| concepts.concept(c));
             let gloss = concept.map_or("?", |c| c.short_gloss());
+            let person = person_of(host, &lexeme.concepts);
             let cells = morphology
-                .cell_specs(host)
+                .cell_specs(host, person)
                 .iter()
                 .map(|spec| morphology.inflect(maker, lexeme, gloss, host, spec))
                 .collect();
             Paradigm {
                 lexeme: lexeme.id,
                 host,
+                person,
                 cells,
             }
         })
@@ -1000,6 +1012,14 @@ pub fn show(
 }
 
 impl Morphology {
+    /// Whether every noun has a gender, which other words show. Without it,
+    /// pronouns may still have the gender of what they mean.
+    #[must_use]
+    pub fn sorts_nouns(&self) -> bool {
+        let shown = [Category::Gender, Category::VerbGender];
+        shown.iter().any(|c| self.system(*c).is_some())
+    }
+
     /// The value of definiteness that marks this, if one does.
     #[must_use]
     pub fn article_for(&self, r: Reference) -> Option<&Gram> {
@@ -1032,6 +1052,15 @@ impl Morphology {
             self.categories.iter().filter(|c| c.host == host).collect();
         v.sort_by_key(|c| c.rank);
         v
+    }
+
+    /// The categories that a word of a host shows, inner first: all of the
+    /// host's, but for pronouns only those of their `person`.
+    #[must_use]
+    pub fn categories_of(&self, host: Host, person: Option<Person>) -> Vec<&CategorySystem> {
+        let mut systems = self.host_categories(host);
+        systems.retain(|s| s.category.is_of(person));
+        systems
     }
 
     /// Whether negation is marked before the verb's stem, where it is a
@@ -1180,11 +1209,15 @@ impl Morphology {
         }
     }
 
-    /// Every cell to show for a host: the full product of the categories that
+    /// Every cell to show for a word of a host: the full product of the categories that
     /// are crossed, such as case and number or person and tense, and each
     /// other value once, with the unmarked values of the rest.
-    pub(crate) fn cell_specs(&self, host: Host) -> Vec<Vec<(Category, Gram)>> {
-        let systems = self.host_categories(host);
+    pub(crate) fn cell_specs(
+        &self,
+        host: Host,
+        person: Option<Person>,
+    ) -> Vec<Vec<(Category, Gram)>> {
+        let systems = self.categories_of(host, person);
         let defaults: Vec<(Category, Gram)> = systems
             .iter()
             .filter_map(|s| s.values.first().map(|g| (s.category, g.clone())))
@@ -1236,7 +1269,15 @@ pub fn generate(
         data.morphology.suffixing_given_ov,
         data.morphology.suffixing_given_vo,
     );
-    let categories = categories(&data.categories, kind, &syntax, rng);
+    let mut categories = categories(&data.categories, kind, &syntax, rng);
+    let numbers = pronoun_numbers(&data.pronouns, kind, &categories, stream);
+    let inclusive = lexicon.for_concept(INCLUSIVE).is_some();
+    agree_with_pronouns(
+        &data.pronouns,
+        &mut categories,
+        (&numbers, inclusive),
+        stream,
+    );
     let kind = effective_kind(kind, &categories);
     syntax.alignment = shown_alignment(syntax.alignment, &categories);
     let agreement = categories.iter().any(|c| c.category == Category::Agreement);
@@ -1278,6 +1319,7 @@ pub fn generate(
     mark_questions(data, &mut syntax, &mut morphology, maker, streams);
     if morphology.kind != MorphType::Isolating {
         inflect_further(data, &mut morphology, &syntax, (lexicon, maker), stream);
+        number_pronouns(data, &mut morphology, numbers, maker, stream);
     }
     if let Some(h) = maker.harmony {
         for e in &mut morphology.exponents {
@@ -1297,6 +1339,141 @@ pub fn generate(
         syntax,
         morphology,
         paradigms: Vec::new(),
+    }
+}
+
+/// The numbers that plural pronouns tell apart, the plural first; none if
+/// they tell only one from more. They are those of the nouns, since what a
+/// language tells of things it tells of persons too (Corbett 2000), and now
+/// and then a dual that nouns lack.
+fn pronoun_numbers(
+    data: &PronounData,
+    kind: MorphType,
+    categories: &[CategorySystem],
+    stream: &dyn Fn(&str) -> Stream,
+) -> Vec<Gram> {
+    let number = categories.iter().find(|c| c.category == Category::Number);
+    let of_nouns = number.into_iter().flat_map(|s| &s.values);
+    let more = of_nouns.filter(|g| !["SG", "PL"].contains(&g.0.as_str()));
+    let mut more: Vec<Gram> = more.cloned().collect();
+    let alone = stream("grammar/pronouns/dual").chance(data.dual_alone);
+    if more.is_empty() && alone && kind != MorphType::Isolating {
+        more.push(Gram("DU".to_owned()));
+    }
+    if !more.is_empty() {
+        more.insert(0, Gram("PL".to_owned()));
+    }
+    more
+}
+
+/// Lets the verb tell apart in agreement what the pronouns do: every number,
+/// and mostly the two kinds of 'we'.
+fn agree_with_pronouns(
+    data: &PronounData,
+    categories: &mut [CategorySystem],
+    (numbers, inclusive): (&[Gram], bool),
+    stream: &dyn Fn(&str) -> Stream,
+) {
+    let agreement = categories
+        .iter_mut()
+        .find(|c| c.category == Category::Agreement);
+    let Some(agreement) = agreement else { return };
+    let inclusive = stream("grammar/pronouns/verb").chance(data.inclusive_on_verb) && inclusive;
+    let plural = |g: &Gram| g.0.ends_with("PL");
+    let (plurals, mut values): (Vec<Gram>, Vec<Gram>) =
+        agreement.values.iter().cloned().partition(plural);
+    let others = numbers.iter().skip(1).map(|g| g.0.as_str());
+    for number in others.chain(["PL"]) {
+        for g in &plurals {
+            let person = g.0.trim_end_matches("PL");
+            let kinds: &[&str] = if person == "1" && inclusive {
+                &[".INCL", ".EXCL"]
+            } else {
+                &[""]
+            };
+            let new = kinds.iter().map(|k| Gram(format!("{person}{number}{k}")));
+            values.extend(new);
+        }
+    }
+    agreement.values = values;
+}
+
+/// Gives plural pronouns their numbers, marked as nouns mark them.
+fn number_pronouns(
+    data: &GrammarData,
+    morph: &mut Morphology,
+    numbers: Vec<Gram>,
+    maker: &FormMaker<'_>,
+    stream: &dyn Fn(&str) -> Stream,
+) {
+    let of_nouns = numbers
+        .get(1)
+        .is_some_and(|g| morph.has(Category::Number, g));
+    let new = CategorySystem {
+        category: Category::PronounNumber,
+        host: Host::Pronoun,
+        values: numbers,
+        expression: Expression::Affix,
+        rank: 0,
+    };
+    if new.values.is_empty() {
+        return;
+    }
+    if of_nouns {
+        // The pronoun means more than one as it is.
+        let (plural, more) = new.values.split_at(1);
+        let bare = Exponent::new(
+            vec![new.category],
+            plural.to_vec(),
+            Morph(Vec::new()),
+            Placement::Suffix,
+            new.rank,
+        );
+        morph.exponents.push(bare);
+        copy_to_pronouns(morph, Category::Number, more, (new.category, new.rank));
+    } else {
+        let side = if morph.suffixing {
+            Placement::Suffix
+        } else {
+            Placement::Prefix
+        };
+        let mut rng = stream("grammar/pronouns/number");
+        simple_exponents(data, morph, (&new, side), maker, &mut rng);
+    }
+    morph.categories.push(new);
+}
+
+/// Gives pronouns the affixes that other words have for the values of a
+/// category, as a category of their own.
+fn copy_to_pronouns(
+    morph: &mut Morphology,
+    from: Category,
+    values: &[Gram],
+    (to, rank): (Category, u8),
+) {
+    for value in values {
+        // Beside other categories, the affix of their unmarked values.
+        let own = |e: &&Exponent| {
+            let mut parts = e.categories.iter().zip(&e.grams);
+            let unmarked = |c: Category, g: &Gram| {
+                morph.system(c).is_some_and(|s| s.values.first() == Some(g))
+            };
+            let fits = parts.all(|(c, g)| {
+                if *c == from {
+                    g == value
+                } else {
+                    unmarked(*c, g)
+                }
+            });
+            fits && e.categories.contains(&from) && e.process.is_none() && e.class.is_none()
+        };
+        let form = morph.exponents.iter().find(own).cloned();
+        let (form, placement) = form.map_or_else(
+            || (Morph(Vec::new()), Placement::Suffix),
+            |e| (e.form, e.placement),
+        );
+        let new = Exponent::new(vec![to], vec![value.clone()], form, placement, rank);
+        morph.exponents.push(new);
     }
 }
 
@@ -1327,24 +1504,7 @@ fn inflect_further(
 
     // Pronouns take the noun's case endings.
     if let Some(cases) = values(morph, Category::Case) {
-        let own = |e: &Exponent, case: &Gram| -> bool {
-            let mut parts = e.categories.iter().zip(&e.grams);
-            parts.all(|(c, g)| match c {
-                Category::Case => g == case,
-                Category::Number => g.0 == "SG",
-                _ => false,
-            }) && e.categories.contains(&Category::Case)
-        };
-        for case in &cases {
-            let form = morph.exponents.iter().find(|e| own(e, case)).cloned();
-            let (form, placement) = form.map_or_else(
-                || (Morph(Vec::new()), Placement::Suffix),
-                |e| (e.form, e.placement),
-            );
-            let grams = vec![case.clone()];
-            let new = Exponent::new(vec![Category::PronounCase], grams, form, placement, 1);
-            morph.exponents.push(new);
-        }
+        copy_to_pronouns(morph, Category::Case, &cases, (Category::PronounCase, 1));
         let new = system(Category::PronounCase, Host::Pronoun, cases, 1);
         morph.categories.push(new);
     }
@@ -1374,6 +1534,16 @@ fn inflect_further(
             let new = system(Category::VerbGender, Host::Verb, genders, 5);
             let side = affix_side(data, (morph.suffixing, syntax), new.category, stream);
             simple_exponents(data, morph, (&new, side), maker, &mut rng);
+            morph.categories.push(new);
+        }
+        // The pronoun that stands for a noun shows the noun's gender as an
+        // adjective does (Greenberg's Universal 43).
+        if stream("grammar/pronouns/gender").chance(data.pronouns.gender)
+            && let Some(genders) = values(morph, Category::Gender)
+        {
+            let category = Category::PronounGender;
+            copy_to_pronouns(morph, Category::Gender, &genders, (category, 0));
+            let new = system(category, Host::Pronoun, genders, 0);
             morph.categories.push(new);
         }
     }
@@ -1515,6 +1685,7 @@ mod tests {
             },
             paradigms: vec![Paradigm {
                 lexeme: LexemeId(0),
+                person: None,
                 host: Host::Verb,
                 cells,
             }],

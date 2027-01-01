@@ -18,14 +18,14 @@ use super::form::{
 use super::loans::adapt;
 use super::{StageUnit, harmonic, split};
 use crate::data::Catalogue;
-use crate::grammar::terms::{Category, Host, MorphType};
+use crate::grammar::terms::{Category, Host, MorphType, Person};
 use crate::grammar::{
     CategorySystem, Cell, Exponent, Expression, Grammar, Morpheme, Morphology, Paradigm, Placement,
     Process, SoundPair, StemPlace, Suppletion, Syntax, inflection,
 };
 use crate::language::Language;
 use crate::lexicon::LexemeId;
-use crate::lexicon::catalogue::Gram;
+use crate::lexicon::catalogue::{ConceptId, Gram};
 use crate::lexicon::forms::FormMaker;
 use crate::phonology::Phonology;
 use crate::phonology::catalogue::Side;
@@ -64,6 +64,8 @@ pub(super) struct CellTrace {
 pub(super) struct ParadigmTrace {
     pub lexeme: LexemeId,
     pub host: Host,
+    /// The person, if it is a personal pronoun.
+    pub person: Option<Person>,
     /// The gloss of the stem.
     pub gloss: String,
     pub cells: Vec<CellTrace>,
@@ -226,10 +228,15 @@ pub(super) fn reduced(units: &[Unit], base: &Phonotactics) -> Vec<Unit> {
 
 /// Segments a parent cell into morphemes. A morpheme whose gloss is that of
 /// no exponent is the stem.
-fn trace_cell(grammar: &Grammar, host: Host, class: Option<u8>, cell: &Cell) -> CellTrace {
+fn trace_cell(
+    grammar: &Grammar,
+    (host, person): (Host, Option<Person>),
+    class: Option<u8>,
+    cell: &Cell,
+) -> CellTrace {
     let morph = &grammar.morphology;
     let grams: Vec<(Category, Gram)> = morph
-        .host_categories(host)
+        .categories_of(host, person)
         .iter()
         .map(|c| c.category)
         .zip(cell.grams.iter().cloned())
@@ -341,13 +348,14 @@ impl<'a> State<'a> {
                 .map(|p| ParadigmTrace {
                     lexeme: p.lexeme,
                     host: p.host,
+                    person: p.person,
                     gloss: stem_gloss(grammar, p),
                     cells: p
                         .cells
                         .iter()
                         .map(|c| {
                             let class = parent.lexicon.get(p.lexeme).and_then(|l| l.class);
-                            trace_cell(grammar, p.host, class, c)
+                            trace_cell(grammar, (p.host, p.person), class, c)
                         })
                         .collect(),
                 })
@@ -547,6 +555,12 @@ impl<'a> State<'a> {
     }
 
     /// The lexemes that have a sample paradigm.
+    /// The word that the parent had for a concept.
+    pub fn parent_word(&self, concept: &ConceptId) -> Option<LexemeId> {
+        let word = self.origin.lexicon.for_concept(&concept.0);
+        word.map(|l| l.id)
+    }
+
     pub fn shown_lexemes(&self) -> BTreeSet<LexemeId> {
         self.paradigms.iter().map(|p| p.lexeme).collect()
     }
@@ -896,7 +910,7 @@ impl<'a> State<'a> {
             .iter()
             .map(|p| {
                 let order: Vec<Category> = morphology
-                    .host_categories(p.host)
+                    .categories_of(p.host, p.person)
                     .iter()
                     .map(|s| s.category)
                     .collect();
@@ -953,6 +967,7 @@ impl<'a> State<'a> {
                 Paradigm {
                     lexeme: p.lexeme,
                     host: p.host,
+                    person: p.person,
                     cells: cells.collect(),
                 }
             })

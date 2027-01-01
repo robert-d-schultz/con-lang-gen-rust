@@ -343,6 +343,15 @@ pub struct LexicalChangeData {
     pub protected_fields: Vec<String>,
     /// Shifts of meaning that go one way.
     pub shifts: Vec<MeaningShift>,
+    pub inclusive: InclusiveChange,
+}
+
+/// How a 'we' that takes in the one spoken to comes and goes.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InclusiveChange {
+    pub arises_per_millennium: Probability,
+    pub lost_per_millennium: Probability,
 }
 
 /// The word for one concept comes to be used for another.
@@ -389,11 +398,23 @@ pub struct GrammarChangeData {
     pub clines: Vec<Cline>,
     pub agreement: AgreementSource,
     pub gender: GenderChange,
+    pub pronouns: PronounChange,
     pub classes: ClassChange,
     pub suppletion: SuppletionChange,
     pub neglect: Vec<Neglect>,
     pub linkers: LinkerChange,
     pub classifiers: ClassifierChange,
+}
+
+/// What pronouns come to show.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PronounChange {
+    /// The chance that 'he' takes the gender affixes of adjectives.
+    pub gender_per_millennium: Probability,
+    /// The chance of a dual that nouns do not have, and the word it is of.
+    pub dual_per_millennium: Probability,
+    pub dual_source: ConceptId,
 }
 
 /// How the words that introduce clauses change.

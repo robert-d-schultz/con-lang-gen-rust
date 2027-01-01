@@ -688,7 +688,7 @@ fn by_rule(
     let segs = form.segments();
     let concept = concepts.first().and_then(|c| cat.lexicon.concept(c));
     let rules = state.morphology.gender.as_ref();
-    let rules = rules.filter(|_| pos == PartOfSpeech::Noun);
+    let rules = rules.filter(|_| pos == PartOfSpeech::Noun && state.morphology.sorts_nouns());
     let gender = rules.map(|r| r.of(&cat.grammar.groups, concept, &segs));
     let class = state.morphology.class_by_ending(pos, Ending::of(&segs));
     (gender, class)

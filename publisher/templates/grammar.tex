@@ -56,6 +56,14 @@ Classifiers were no longer used with ((( c.old ))).
 The verb ((( past(c.form, c.gloss) ))) became an auxiliary, \gl{((( c.grams[0] )))}, for ((( c.new ))).
 ((* elif c.kind == "marker_lost" *))
 The ((( c.category ))) \gl{((( c.grams[0] )))}, used for ((( c.old ))), was lost.
+((* elif c.kind == "inclusive" *))
+Beside ((( past(c.old_form, "we") ))) there came up ((( past(c.new_form, "we, with you") ))), and the old word was left for a `we' without the one spoken to.
+((* elif c.kind == "inclusive_lost" *))
+((* if c.old_form *))((( past(c.old_form, "we (inclusive)") )))((* else *))The inclusive `we'((* endif *)) fell out of use, and ((( past(c.new_form, "we") ))), which had left out the one spoken to, came to serve for both((* if c.plural *)); the verb gave up the difference with it((* endif *)).
+((* elif c.kind == "agreement_number" *))
+The verb gave up the forms for the \gl{((( c.grams[0] )))} that no pronoun had any more, and those of the plural took their place.
+((* elif c.kind == "pronoun_gender" *))
+((( past(c.form, "he, she, it") ))) took the gender affixes of the adjectives, and so came to show the gender of the noun it stands for.
 ((* elif c.kind == "question" *))
 ((( past(c.form, c.gloss) ))) became a particle marking polar questions, at the ((( c.placement ))) of the clause.
 ((* endif *))

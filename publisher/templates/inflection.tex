@@ -94,6 +94,10 @@ Nouns have no case, but the personal pronouns still do (Table~\ref{tab:((( key )
 The personal pronouns keep more cases than the nouns do (Table~\ref{tab:((( key )))-pronouns}).
 ((* elif n.pronoun_case == "other" *))
 The personal pronouns have cases of their own, not all those of the nouns (Table~\ref{tab:((( key )))-pronouns}).
+((* elif n.pronoun_case == "none" *))
+Unlike nouns, the personal pronouns do not inflect for case, but they do for ((( names(n.pronoun_marks) ))) (Table~\ref{tab:((( key )))-pronouns}).
+((* elif not n.pronoun_case *))
+The personal pronouns inflect for ((( names(n.pronoun_marks) ))) (Table~\ref{tab:((( key )))-pronouns}).
 ((* else *))
 ((* set k = variant(key ~ "/pronoun-case", 3) *))
 ((* if k == 0 *))
@@ -103,6 +107,9 @@ Like nouns, the personal pronouns inflect for case (Table~\ref{tab:((( key )))-p
 ((* else *))
 Table~\ref{tab:((( key )))-pronouns} has the personal pronouns, whose cases are those of the nouns.
 ((* endif *))
+((* endif *))
+((* if n.pronoun_marks and n.pronoun_case and n.pronoun_case != "none" *))
+They also inflect for ((( names(n.pronoun_marks) ))).
 ((* endif *))
 ((* call chart(n.pronouns.table, "tab:" ~ key ~ "-pronouns", "", "rows" if n.pronouns.by_case else "header", "H") *))The personal pronouns((* endcall *))
 ((* elif n.pronoun_case == "none" *))

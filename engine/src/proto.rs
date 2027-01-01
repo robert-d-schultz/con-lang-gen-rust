@@ -92,6 +92,9 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
         l.concepts.retain(|c| !unknown.contains(c));
     }
     lexicon.lexemes.retain(|l| !l.concepts.is_empty());
+    if stream("grammar/pronouns/inclusive").chance(cat.grammar.pronouns.inclusive) {
+        lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
+    }
     let mut grammar = grammar::generate(&cat.grammar, &lexicon, &maker, &stream);
     grammar::draw_linkers(
         &cat.grammar,
@@ -101,9 +104,6 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
     let words = (&cat.grammar, &cat.functions);
     grammar::draw_function_words(words, &mut grammar, (&lexicon, &maker), &stream);
     grammar::draw_constructions(words, &mut grammar, &stream);
-    if grammar.has_clusivity() {
-        lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
-    }
     let mut numerals = numerals::generate(
         &cat.numerals,
         &cat.lexicon,

@@ -570,6 +570,16 @@
           "description": "Whether a verb is finite, a command, or a noun or adjective.",
           "type": "string",
           "const": "form"
+        },
+        {
+          "description": "The gender of the noun that a pronoun of the third person singular\nstands for.",
+          "type": "string",
+          "const": "pronoun_gender"
+        },
+        {
+          "description": "How many a plural pronoun means, where the language tells more than\none from many.",
+          "type": "string",
+          "const": "pronoun_number"
         }
       ]
     },
@@ -649,7 +659,7 @@
       "type": "object",
       "properties": {
         "grams": {
-          "description": "The value of every category of the host.",
+          "description": "The value of every category of the word, in the order of\n[`Morphology::categories_of`].",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Gram"
@@ -1459,6 +1469,11 @@
           "description": "\"The father gave the son a knife.\"",
           "type": "string",
           "const": "giving"
+        },
+        {
+          "description": "How one speaks to somebody with respect.",
+          "type": "string",
+          "const": "address"
         }
       ]
     },
@@ -3304,6 +3319,87 @@
             "kind",
             "gram"
           ]
+        },
+        {
+          "description": "A word for 'we' that takes in the one spoken to came up, and the old\none was left for 'we without you'.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "inclusive_arose"
+            },
+            "lexeme": {
+              "$ref": "#/$defs/LexemeId"
+            },
+            "paradigm": {
+              "description": "Its sample paradigm, if pronouns inflect.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/NewParadigm"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "lexeme"
+          ]
+        },
+        {
+          "description": "That word went out of use, and the other 'we' took over, on the verb\nas well.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "inclusive_lost"
+            },
+            "lexeme": {
+              "$ref": "#/$defs/LexemeId"
+            }
+          },
+          "required": [
+            "kind",
+            "lexeme"
+          ]
+        },
+        {
+          "description": "The verb gave up a number in agreement that the pronouns no longer\nhad, and the plural took it over in every person.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agreement_number_lost"
+            },
+            "number": {
+              "$ref": "#/$defs/Gram"
+            }
+          },
+          "required": [
+            "kind",
+            "number"
+          ]
+        },
+        {
+          "description": "The pronoun of the third person took the affixes that adjectives have\nfor gender.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "pronouns_show_gender"
+            },
+            "paradigms": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/NewParadigm"
+              }
+            }
+          },
+          "required": [
+            "kind"
+          ]
         }
       ]
     },
@@ -5142,6 +5238,17 @@
         },
         "lexeme": {
           "$ref": "#/$defs/LexemeId"
+        },
+        "person": {
+          "description": "Its person, if it is a personal pronoun.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -5730,6 +5837,17 @@
         },
         "lexeme": {
           "$ref": "#/$defs/LexemeId"
+        },
+        "person": {
+          "description": "The person, if it is a personal pronoun: it says which categories the\nword shows ([`Category::is_of`]).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Person"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -5926,6 +6044,26 @@
           "description": "Gave the son with a knife.",
           "type": "string",
           "const": "recipient_as_object"
+        },
+        {
+          "description": "'You', as to anybody.",
+          "type": "string",
+          "const": "plain_you"
+        },
+        {
+          "description": "The 'you' of several people.",
+          "type": "string",
+          "const": "plural_you"
+        },
+        {
+          "description": "'They'.",
+          "type": "string",
+          "const": "polite_they"
+        },
+        {
+          "description": "'The lord', in place of a pronoun.",
+          "type": "string",
+          "const": "title"
         }
       ]
     },
@@ -5948,6 +6086,18 @@
         "language",
         "home",
         "society"
+      ]
+    },
+    "Person": {
+      "description": "A personal pronoun, or the person a verb agrees with.",
+      "type": "string",
+      "enum": [
+        "1sg",
+        "2sg",
+        "3sg",
+        "1pl",
+        "2pl",
+        "3pl"
       ]
     },
     "PersonalName": {
@@ -9594,7 +9744,7 @@
       ]
     },
     "WordLoss": {
-      "description": "A concept that a language lost its word for, since the thing was not to be\nfound where its speakers had come to live.",
+      "description": "A concept that a language lost its word for: a thing that was not to be\nfound where its speakers had come to live, or the 'we' that takes in the\none spoken to, for which the other 'we' then serves.",
       "type": "object",
       "properties": {
         "concept": {

@@ -68,12 +68,18 @@ pub fn affix(e: &Exponent) -> String {
     shapes.collect::<Vec<_>>().join(" / ")
 }
 
-/// Whether an exponent of the pronouns' case is the one that nouns have too.
+/// Whether an exponent of the pronouns' case, number or gender is the one that
+/// nouns or adjectives have too.
 pub fn as_on_nouns(lang: &Language, e: &Exponent) -> bool {
-    let of_nouns = |x: &&Exponent| x.categories == [Category::Case] && x.class.is_none();
-    let mut nouns = lang.grammar.morphology.exponents.iter().filter(of_nouns);
-    e.categories == [Category::PronounCase]
-        && nouns.any(|x| x.grams == e.grams && affix(x) == affix(e) && x.placement == e.placement)
+    let of = match e.categories[..] {
+        [Category::PronounCase] => Category::Case,
+        [Category::PronounGender] => Category::Gender,
+        [Category::PronounNumber] => Category::Number,
+        _ => return false,
+    };
+    let of_others = |x: &&Exponent| x.categories == [of] && x.class.is_none();
+    let mut others = lang.grammar.morphology.exponents.iter().filter(of_others);
+    others.any(|x| x.grams == e.grams && affix(x) == affix(e) && x.placement == e.placement)
 }
 
 /// The exponents for the table of them: those of a category together,
@@ -220,6 +226,8 @@ pub struct InflectionView {
     /// that are those of the nouns.
     pub shared_case: bool,
     pub templates: Vec<TemplateView>,
+    /// What else pronouns inflect for.
+    pub pronoun_marks: Vec<&'static str>,
     /// Whether nouns have a case that pronouns lack, or the reverse.
     pub pronoun_case: &'static str,
 }
@@ -503,7 +511,8 @@ fn irregular(record: &FamilyRecord, lang: &Language) -> Vec<IrregularView> {
             continue;
         };
         let shown = g.paradigms.iter().find(|p| p.lexeme == s.lexeme);
-        let systems = g.morphology.host_categories(s.host);
+        let person = shown.and_then(|p| p.person);
+        let systems = g.morphology.categories_of(s.host, person);
         let at = systems.iter().position(|x| x.category == s.category);
         let cell = shown.zip(at).and_then(|(p, at)| {
             let mut cells = p.cells.iter();
@@ -559,27 +568,57 @@ fn contrast(
     of_host.into_iter().find_map(of)
 }
 
-/// The forms of the pronouns in one table.
+/// The forms of the pronouns in one table, those with a gender or a number of
+/// their own on a row for each.
 fn pronouns(record: &FamilyRecord, lang: &Language) -> Option<Pronouns> {
-    let header = values(lang, Category::PronounCase)?;
-    let rows = lang
-        .grammar
-        .paradigms
-        .iter()
-        .filter(|p| p.host == Host::Pronoun)
-        .map(|p| Row {
-            label: format!("`{}'", gloss_of(record, lang, p.lexeme)),
-            cells: header
-                .iter()
-                .map(|g| {
-                    let cell = p.cells.iter().find(|c| c.grams.first() == Some(g));
-                    cell.map(cell_text).unwrap_or_default()
-                })
-                .collect(),
-        });
+    let m = &lang.grammar.morphology;
+    let cases = values(lang, Category::PronounCase);
+    let mut rows = Vec::new();
+    for p in lang.grammar.paradigms.iter() {
+        if p.host != Host::Pronoun {
+            continue;
+        }
+        let systems = m.categories_of(p.host, p.person);
+        let at = systems
+            .iter()
+            .position(|s| s.category == Category::PronounCase);
+        let gloss = gloss_of(record, lang, p.lexeme);
+        for cell in &p.cells {
+            let rest = cell.grams.iter().enumerate();
+            let rest = rest
+                .filter(|(i, _)| Some(*i) != at)
+                .map(|(_, g)| g.0.as_str());
+            let rest: Vec<&str> = rest.collect();
+            let label = if rest.is_empty() {
+                format!("`{gloss}'")
+            } else {
+                format!("`{gloss}', {}", rest.join("."))
+            };
+            let case = at.and_then(|i| cell.grams.get(i));
+            let column = cases.and_then(|c| c.iter().position(|g| Some(g) == case));
+            let width = cases.map_or(1, |c| c.len());
+            let row = match rows.iter().position(|r: &Row| r.label == label) {
+                Some(i) => &mut rows[i],
+                None => {
+                    rows.push(Row {
+                        label,
+                        cells: vec![String::new(); width],
+                    });
+                    rows.last_mut()?
+                }
+            };
+            row.cells[column.unwrap_or(0)] = cell_text(cell);
+        }
+    }
+    if rows.is_empty() {
+        return None;
+    }
     let table = Table {
-        rows: rows.collect(),
-        header: header.iter().map(|g| g.0.clone()).collect(),
+        rows,
+        header: cases.map_or_else(
+            || vec!["form".to_owned()],
+            |c| c.iter().map(|g| g.0.clone()).collect(),
+        ),
     };
     // Many cases side by side would be set too small to read.
     let by_case = table.header.len() > table.rows.len();
@@ -676,6 +715,17 @@ pub fn build(record: &FamilyRecord, lang: &Language, parent: Option<&Language>) 
         shared_case: m.exponents.iter().any(|e| as_on_nouns(lang, e)),
         templates: templates(lang),
         pronouns: pronouns(record, lang),
+        pronoun_marks: [
+            (
+                Category::PronounGender,
+                "gender in the third person singular",
+            ),
+            (Category::PronounNumber, "number in the plural"),
+        ]
+        .into_iter()
+        .filter(|(c, _)| values(lang, *c).is_some())
+        .map(|(_, name)| name)
+        .collect(),
         pronoun_case: match (nouns, own) {
             (Some(a), Some(b)) if a == b => "same",
             (Some(a), Some(b)) if a.len() < b.len() => "more",

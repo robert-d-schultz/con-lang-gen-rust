@@ -5,62 +5,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
+use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::functions::{ClassifierUse, Modal, Reference};
 use crate::grammar::terms::Category;
+pub use crate::grammar::terms::Person;
 use crate::grammar::{Lever, Niche};
 use crate::lexicon::catalogue::Gram;
 use crate::lexicon::catalogue::{ConceptId, LexiconData, PartOfSpeech};
 use crate::world::{Subsistence, Terrain};
-
-/// A personal pronoun, or the person a verb agrees with.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-pub enum Person {
-    #[serde(rename = "1sg")]
-    Sg1,
-    #[serde(rename = "2sg")]
-    Sg2,
-    #[serde(rename = "3sg")]
-    Sg3,
-    #[serde(rename = "1pl")]
-    Pl1,
-    #[serde(rename = "2pl")]
-    Pl2,
-    #[serde(rename = "3pl")]
-    Pl3,
-}
-
-impl Person {
-    /// The concept of the pronoun.
-    #[must_use]
-    pub const fn concept(self) -> &'static str {
-        match self {
-            Self::Sg1 => "i",
-            Self::Sg2 => "you_sg",
-            Self::Sg3 => "he",
-            Self::Pl1 => "we",
-            Self::Pl2 => "you_pl",
-            Self::Pl3 => "they",
-        }
-    }
-
-    /// Its gloss, which is also the agreement value.
-    #[must_use]
-    pub const fn gloss(self) -> &'static str {
-        match self {
-            Self::Sg1 => "1SG",
-            Self::Sg2 => "2SG",
-            Self::Sg3 => "3SG",
-            Self::Pl1 => "1PL",
-            Self::Pl2 => "2PL",
-            Self::Pl3 => "3PL",
-        }
-    }
-
-    #[must_use]
-    pub const fn is_plural(self) -> bool {
-        matches!(self, Self::Pl1 | Self::Pl2 | Self::Pl3)
-    }
-}
 
 /// A concept, or a slot (`$a`) that a choice fills with one.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -120,6 +72,8 @@ impl Np {
             same: false,
             stands_for: None,
             unsaid: false,
+            inclusive: false,
+            polite: false,
             adjective: None,
             demonstrative: None,
             number: None,
@@ -147,9 +101,14 @@ pub struct Np {
     pub stands_for: Option<Term>,
     /// Never said, whatever the language does with its pronouns.
     pub unsaid: bool,
+    /// 'We' that takes in the one spoken to.
+    pub inclusive: bool,
+    /// 'You' said with respect.
+    pub polite: bool,
     pub adjective: Option<Term>,
     /// 'This' or 'that'.
     pub demonstrative: Option<Term>,
+    /// How many there are, which a pronoun may show without a word for it.
     pub number: Option<u32>,
     /// 'All', 'many' or 'some'.
     pub quantifier: Option<Term>,
@@ -176,6 +135,10 @@ struct RawNp {
     #[serde(default)]
     same: bool,
     stands_for: Option<Term>,
+    #[serde(default)]
+    inclusive: bool,
+    #[serde(default)]
+    polite: bool,
     adjective: Option<Term>,
     demonstrative: Option<Term>,
     number: Option<u32>,
@@ -198,7 +161,8 @@ impl TryFrom<RawNp> for Np {
             (None, None, None, true) => Head::Gap,
             _ => return Err("a noun phrase has one of noun, pronoun, question and gap"),
         };
-        let counted = raw.number.is_some() || raw.quantifier.is_some();
+        let several = matches!(head, Head::Pronoun(p) if p.is_plural());
+        let counted = (raw.number.is_some() && !several) || raw.quantifier.is_some();
         let modified = raw.adjective.is_some()
             || raw.of.is_some()
             || raw.relative.is_some()
@@ -210,6 +174,16 @@ impl TryFrom<RawNp> for Np {
         if raw.stands_for.is_some() && !matches!(head, Head::Pronoun(_)) {
             return Err("only a pronoun stands for a noun");
         }
+        if raw.inclusive && !matches!(head, Head::Pronoun(Person::Pl1)) {
+            return Err("only 'we' is inclusive");
+        }
+        if raw.polite && !matches!(head, Head::Pronoun(Person::Sg2)) {
+            return Err("only 'you' is polite");
+        }
+        // Its gender must be known.
+        if matches!(head, Head::Pronoun(Person::Sg3)) && !raw.same && raw.stands_for.is_none() {
+            return Err("a pronoun of the third person stands for some noun");
+        }
         Ok(Self {
             head,
             plural: raw.plural,
@@ -218,6 +192,8 @@ impl TryFrom<RawNp> for Np {
             same: raw.same,
             stands_for: raw.stands_for,
             unsaid: false,
+            inclusive: raw.inclusive,
+            polite: raw.polite,
             adjective: raw.adjective,
             demonstrative: raw.demonstrative,
             number: raw.number,
@@ -474,6 +450,16 @@ pub struct Template {
     /// Only for languages with this value.
     #[serde(default)]
     pub needs: Option<(Category, Gram)>,
+    /// Only for languages with this category.
+    #[serde(default)]
+    pub category: Option<Category>,
+    /// Only for languages with a word for this.
+    #[serde(default)]
+    pub word: Option<ConceptId>,
+    /// Only for languages in which a construction follows one of these
+    /// patterns.
+    #[serde(default)]
+    pub patterns: Option<(Construction, Vec<Pattern>)>,
     /// Only for languages with an article for one of these uses.
     #[serde(default)]
     pub article: Vec<Reference>,

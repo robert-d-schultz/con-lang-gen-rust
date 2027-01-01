@@ -372,6 +372,7 @@ pub struct GrammarData {
     /// Meanings that genders and classifiers go by, by name.
     pub groups: BTreeMap<String, MeaningGroup>,
     pub gender: GenderData,
+    pub pronouns: PronounData,
     pub classes: ClassData,
     pub suppletion: Vec<SuppletionData>,
     pub reduplication: Vec<ReduplicationData>,
@@ -427,6 +428,20 @@ pub struct GenderData {
     pub verb_agrees: Probability,
     pub number_agrees: Probability,
     pub systems: Vec<GenderSystem>,
+}
+
+/// `[pronouns]` in `data/grammar.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PronounData {
+    /// The chance of a 'we' that takes in the one spoken to beside another.
+    pub inclusive: Probability,
+    /// The chance that a verb that agrees then tells the two apart.
+    pub inclusive_on_verb: Probability,
+    /// The chance that a language with gender shows it on 'he'.
+    pub gender: Probability,
+    /// The chance of a dual in pronouns where nouns have none.
+    pub dual_alone: Probability,
 }
 
 /// `[classes]` in `data/grammar.toml`.

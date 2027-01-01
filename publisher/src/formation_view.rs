@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use conlang_engine::grammar::terms::INCLUSIVE;
 use conlang_engine::history::{FormationChange, History};
 use conlang_engine::lexicon::catalogue::AffixUse;
 use conlang_engine::lexicon::formation::{Affix, Built, Parts};
@@ -174,6 +175,13 @@ fn telling(mut words: Vec<BuiltView>, most: usize) -> Vec<BuiltView> {
     fresh.into_iter().chain(rest).take(most).collect()
 }
 
+/// The compounds with a head, which stands on one side: 'you and I' has none.
+fn headed<'a>(words: &[(&'a Lexeme, &'a Built)]) -> Vec<(&'a Lexeme, &'a Built)> {
+    let mut words = words.to_vec();
+    words.retain(|(l, _)| !l.concepts.iter().any(|c| c.0 == INCLUSIVE));
+    words
+}
+
 /// Reads off how the language makes words.
 pub fn build(
     record: &FamilyRecord,
@@ -299,8 +307,8 @@ pub fn build(
         affixes: f.affixes.iter().map(affix).collect(),
         compounds: new.len() + old.len(),
         head_last: f.head_last,
-        compound_examples: chosen(&new, MAX_COMPOUNDS),
-        older_compounds: chosen(&old, MAX_OLDER),
+        compound_examples: chosen(&headed(&new), MAX_COMPOUNDS),
+        older_compounds: chosen(&headed(&old), MAX_OLDER),
         derived: built().filter(|(_, b)| derived(b)).count(),
         hidden: (f.obscured.iter())
             .filter(|o| !numbers.contains(&o.lexeme))

@@ -5,6 +5,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
+use conlang_engine::grammar::terms::INCLUSIVE;
 use conlang_engine::history::{
     History, LexicalChange, ProsodyChange, Split, SplitOutcome, SporadicKind, Successor,
 };
@@ -893,7 +894,9 @@ pub fn vocabulary(
             _ => None,
         },
     });
+    // The loss of a pronoun belongs to the grammar.
     let lost = history.lexical_losses.iter().map(|l| &l.concept);
+    let lost = lost.filter(|c| c.0 != INCLUSIVE);
     let has_third = |l: &Language| word_for(l, &ConceptId(THIRD_DEGREE.to_owned())).is_some();
     let replaced = || changes.iter().filter(kept).filter(|c| c.old.is_some());
     let new = |c: &&LexicalChange| matches!(c.successor, Successor::NewWord { .. });

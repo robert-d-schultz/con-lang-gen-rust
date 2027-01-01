@@ -2,7 +2,7 @@
 //! are named in print.
 
 use conlang_engine::grammar::Exponent;
-use conlang_engine::grammar::terms::Host;
+use conlang_engine::grammar::terms::{Host, INCLUSIVE, Person};
 use conlang_engine::history::History;
 use conlang_engine::lexicon::catalogue::{ConceptId, Gram};
 use conlang_engine::lexicon::{Lexeme, LexemeId};
@@ -113,7 +113,19 @@ pub fn glosses(record: &FamilyRecord, concepts: &[ConceptId]) -> String {
 #[must_use]
 pub fn gloss_of(record: &FamilyRecord, lang: &Language, id: LexemeId) -> String {
     let lexeme = lang.lexicon.get(id);
-    lexeme.map_or_else(String::new, |l| glosses(record, &l.concepts))
+    lexeme.map_or_else(String::new, |l| {
+        let gloss = glosses(record, &l.concepts);
+        // Beside a word for 'we' that takes in the one spoken to, the other
+        // does not, though it may in the languages related to this one.
+        let excludes = l.concepts.iter().any(|c| c.0 == Person::Pl1.concept())
+            && !gloss.contains('(')
+            && lang.lexicon.for_concept(INCLUSIVE).is_some();
+        if excludes {
+            format!("{gloss} (exclusive)")
+        } else {
+            gloss
+        }
+    })
 }
 
 /// A word with its meaning.

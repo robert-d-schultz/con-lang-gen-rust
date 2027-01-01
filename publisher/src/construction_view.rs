@@ -21,6 +21,7 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Purpose => "purpose",
         Construction::CountedNoun => "a counted noun",
         Construction::Giving => "the recipient of a gift",
+        Construction::Address => "respect for the one spoken to",
     }
 }
 
@@ -67,6 +68,10 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::RecipientAsObject) => {
             "as the object of `give', the gift being marked like an instrument"
         }
+        (_, Pattern::PlainYou) => "by no pronoun of its own",
+        (_, Pattern::PluralYou) => "with the plural `you'",
+        (_, Pattern::PoliteThey) => "with `they' in place of `you'",
+        (_, Pattern::Title) => "with `the lord' in place of `you'",
     }
 }
 

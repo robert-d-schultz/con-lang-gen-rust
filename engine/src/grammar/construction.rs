@@ -41,6 +41,8 @@ pub enum Construction {
     CountedNoun,
     /// "The father gave the son a knife."
     Giving,
+    /// How one speaks to somebody with respect.
+    Address,
 }
 
 /// A way to say one of them.
@@ -109,6 +111,14 @@ pub enum Pattern {
     TwoObjects,
     /// Gave the son with a knife.
     RecipientAsObject,
+    /// 'You', as to anybody.
+    PlainYou,
+    /// The 'you' of several people.
+    PluralYou,
+    /// 'They'.
+    PoliteThey,
+    /// 'The lord', in place of a pronoun.
+    Title,
 }
 
 /// A word that introduces a kind of clause.

@@ -6,6 +6,7 @@ use super::catalogue::{
     Clause, Course, FocusPart, Head, Np, Oblique, ObliqueRole, Person, Term, Time, VoiceKind,
 };
 use crate::grammar::construction::{Construction, Pattern};
+use crate::grammar::functions::Reference;
 use crate::grammar::terms::Category;
 use crate::lexicon::catalogue::AffixUse;
 use crate::lexicon::catalogue::Gram;
@@ -22,6 +23,7 @@ impl Speaker<'_> {
     /// The clause as this language would put it.
     pub(super) fn reworded(&self, c: &Clause) -> Clause {
         let mut c = c.clone();
+        self.address(&mut c);
         self.giving(&mut c);
         self.voice(&mut c);
         self.comparison(&mut c);
@@ -34,6 +36,26 @@ impl Speaker<'_> {
         self.chain(&mut c);
         self.cleft(&mut c);
         c
+    }
+
+    /// The one spoken to with respect is many, or somebody else, or gets a
+    /// title.
+    fn address(&self, c: &mut Clause) {
+        let head = match self.pattern(Construction::Address) {
+            Some(Pattern::PluralYou) => Head::Pronoun(Person::Pl2),
+            Some(Pattern::PoliteThey) => Head::Pronoun(Person::Pl3),
+            Some(Pattern::Title) => Head::Noun(Term::of("lord")),
+            _ => return,
+        };
+        for np in [Some(&mut c.subject), c.object.as_mut()]
+            .into_iter()
+            .flatten()
+        {
+            if np.polite {
+                np.head = head.clone();
+                np.reference = Some(Reference::Unique);
+            }
+        }
     }
 
     /// Who gets something is marked by the dative or, without one, as the goal

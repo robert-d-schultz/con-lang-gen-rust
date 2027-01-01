@@ -2,10 +2,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use conlang_engine::grammar::construction::{Construction, Pattern};
+use conlang_engine::grammar::terms::{Category, INCLUSIVE};
 use conlang_engine::history::{History, replay};
 use conlang_engine::language::occurring_segments;
 use conlang_engine::lexicon::LexemeId;
-use conlang_engine::lexicon::catalogue::{AffixUse, PartOfSpeech};
+use conlang_engine::lexicon::catalogue::{AffixUse, Gram, PartOfSpeech};
 use conlang_engine::names::is_real;
 use conlang_engine::phonology::segment::{Segment, is_geminate};
 use conlang_engine::phonology::tone::tones_of;
@@ -494,7 +496,7 @@ fn syntax_and_morphology_agree_on_negation() {
 #[test]
 fn grammatical_statements_have_forms() {
     use conlang_engine::grammar::CategorySystem;
-    use conlang_engine::grammar::terms::{Alignment, Category, PolarQuestion};
+    use conlang_engine::grammar::terms::{Alignment, PolarQuestion};
     for (seed, record) in records().iter().enumerate() {
         let not = |n: &LanguageNode| n.language.lexicon.for_concept("not").map(|l| l.id);
         for node in nodes(&record.root) {
@@ -536,9 +538,8 @@ fn grammatical_statements_have_forms() {
         }
         let proto = &record.root.language;
         let inclusive = proto.lexicon.for_concept("we_incl");
-        assert_eq!(
-            inclusive.is_some(),
-            proto.grammar.has_clusivity(),
+        assert!(
+            inclusive.is_some() || !proto.grammar.has_clusivity(),
             "seed {seed}"
         );
         if proto.grammar.negates_by_particle() {
@@ -592,11 +593,12 @@ fn a_changed_grammar_is_still_whole() {
                     Expression::Particle => assert!(!overt.contains(&false), "{at}: {c:?}"),
                     Expression::Mixed => assert!(!overt.is_empty(), "{at}: {c:?}"),
                 }
-                let i = m.host_categories(s.host);
-                let i = i.iter().position(|x| x.category == c).expect("listed");
-                let shown = g.paradigms.iter().filter(|p| p.host == s.host);
+                let shown = g.paradigms.iter();
+                let shown = shown.filter(|p| p.host == s.host && c.is_of(p.person));
                 assert!(shown.clone().count() > 0, "{at}: no paradigm of {c:?}");
                 for p in shown {
+                    let i = m.categories_of(p.host, p.person);
+                    let i = i.iter().position(|x| x.category == c).expect("listed");
                     let cells: BTreeSet<_> = p.cells.iter().map(|c| &c.grams[i]).collect();
                     assert_eq!(cells, values, "{at}: {c:?} of {:?}", p.lexeme);
                 }
@@ -617,7 +619,7 @@ fn a_changed_grammar_is_still_whole() {
                 assert!(node.language.lexicon.get(p.lexeme).is_some(), "{at}");
                 let cells: BTreeSet<_> = p.cells.iter().map(|c| &c.grams).collect();
                 assert_eq!(cells.len(), p.cells.len(), "{at}: a cell twice");
-                let width = m.host_categories(p.host).len();
+                let width = m.categories_of(p.host, p.person).len();
                 assert!(p.cells.iter().all(|c| c.grams.len() == width), "{at}");
             }
             let words = g.syntax.clause().words();
@@ -1226,11 +1228,15 @@ fn lexical_change_keeps_every_concept_expressed() {
                 all.any(|x| x.0 == *c) || cat.grammar.distance.third.0 == *c
             };
             let mut gone = proto.difference(&now);
-            assert!(gone.all(land), "seed {seed} {}", node.id);
+            assert!(
+                gone.all(|c| land(c) || c == INCLUSIVE),
+                "seed {seed} {}",
+                node.id
+            );
             for extra in now.difference(&proto) {
                 let concept = ConceptId(extra.clone());
                 let value = cat.lexicon.concept(&concept).and_then(|c| c.value);
-                let new = value.is_some_and(|v| v > 5) || land(extra);
+                let new = value.is_some_and(|v| v > 5) || land(extra) || extra == INCLUSIVE;
                 assert!(new, "seed {seed}: {extra} is new");
             }
             let history = node.history.as_ref().expect("history");
@@ -1498,7 +1504,6 @@ fn counting_systems_are_as_common_as_in_the_data() {
 /// trace has something that moved.
 #[test]
 fn sentences_are_whole() {
-    use conlang_engine::grammar::terms::Category;
     use conlang_engine::lexicon::forms::FormMaker;
     fn movements(tree: &Tree, moved: &mut Vec<u8>, traces: &mut Vec<u8>) {
         match tree {
@@ -1604,6 +1609,102 @@ fn categories_rest_on_others() {
     assert!(resting > 100, "{resting}");
 }
 
+/// Pronouns have the genders of the nouns, the verb agrees in no number and no
+/// kind of 'we' that they lack, and the examples show each where the language
+/// has it.
+#[test]
+fn pronouns_go_with_nouns_and_verbs() {
+    let list = |l: &Language, c: Category| -> BTreeSet<String> {
+        let system = l.grammar.morphology.system(c);
+        let values = system.into_iter().flat_map(|s| &s.values);
+        values.map(|g| g.0.clone()).collect()
+    };
+    let (mut genders, mut duals, mut inclusive, mut polite) = (0, 0, 0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let l = &node.language;
+            let at = format!("seed {seed} {}", node.id);
+            let (nouns, pronouns) = (list(l, Category::Gender), list(l, Category::PronounGender));
+            assert!(
+                nouns.is_empty() || pronouns.is_empty() || nouns == pronouns,
+                "{at}: {nouns:?} and {pronouns:?}"
+            );
+            let numbers = list(l, Category::PronounNumber);
+            for value in list(l, Category::Agreement) {
+                let number = value[1..].split('.').next().expect("a number");
+                let plain = ["SG", "PL"].contains(&number);
+                assert!(plain || numbers.contains(number), "{at}: {value}");
+            }
+            if node.id == record.root.id {
+                let mut more = list(l, Category::Number);
+                more.retain(|n| n != "SG");
+                assert!(more.len() < 2 || more == numbers, "{at}: {numbers:?}");
+            }
+            let find = |id: &str| l.sentences.examples.iter().find(|s| s.id == id);
+            let word = |s: &Sentence, concept: &str| {
+                let lexeme = l.lexicon.for_concept(concept).map(|l| l.id);
+                let found = s
+                    .words
+                    .iter()
+                    .find(|w| lexeme.is_some() && w.lexeme == lexeme);
+                found.cloned()
+            };
+            for id in ["pronoun_him", "pronoun_her", "pronoun_it"] {
+                let Some(s) = find(id) else { continue };
+                assert!(!pronouns.is_empty(), "{at}: {id}");
+                let noun = s.words[slot(l, s, "p")].lexeme.expect("a noun");
+                let noun = l.lexicon.get(noun).and_then(|l| l.gender.as_ref());
+                // A gender may go unmarked.
+                let shown = |g: &String| {
+                    let own = s
+                        .words
+                        .iter()
+                        .filter(|w| w.lexeme == l.lexicon.for_concept("he").map(|l| l.id));
+                    own.into_iter()
+                        .any(|w| has_gloss(std::slice::from_ref(w), g))
+                };
+                let marked = |g: &String| {
+                    let m = &l.grammar.morphology;
+                    m.is_heard(Category::PronounGender, &Gram(g.clone()))
+                };
+                if let Some(g) = noun.filter(|g| marked(&g.0)) {
+                    assert!(shown(&g.0), "{at}: {id} and {g}");
+                    genders += 1;
+                }
+            }
+            if let Some(s) = find("two_of_them") {
+                let they = word(s, "they").unwrap_or_else(|| panic!("{at}: they"));
+                let mark = Gram("DU".to_owned());
+                if l.grammar
+                    .morphology
+                    .is_heard(Category::PronounNumber, &mark)
+                {
+                    let morphs = s.words.iter().flat_map(|w| &w.morphs);
+                    let dual = morphs.into_iter().any(|m| m.gloss.contains("DU"));
+                    assert!(dual, "{at}: {}", they.word);
+                    duals += 1;
+                }
+            }
+            if let Some(s) = find("inclusive") {
+                assert!(word(s, "we_incl").is_some(), "{at}: inclusive");
+                inclusive += 1;
+            }
+            if let Some(s) = find("polite") {
+                let who = match l.grammar.syntax.pattern(Construction::Address) {
+                    Some(Pattern::PluralYou) => "you_pl",
+                    Some(Pattern::PoliteThey) => "they",
+                    Some(Pattern::Title) => "lord",
+                    p => panic!("{at}: {p:?} is not polite"),
+                };
+                assert!(word(s, who).is_some(), "{at}: {who}");
+                polite += 1;
+            }
+        }
+    }
+    let seen = [genders, duals, inclusive, polite];
+    assert!(seen.iter().all(|n| *n > 10), "{seen:?}");
+}
+
 /// Where the word is that fills a slot of an example's template.
 fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
     let cat = catalogue();
@@ -1644,9 +1745,6 @@ fn classes(tree: &Tree, out: &mut Vec<WordClass>) {
 /// dative where there is one.
 #[test]
 fn recipients_are_marked_by_the_pattern() {
-    use conlang_engine::grammar::construction::{Construction, Pattern};
-    use conlang_engine::grammar::terms::Category;
-    use conlang_engine::lexicon::catalogue::Gram;
     let mut seen: BTreeMap<Pattern, u32> = BTreeMap::new();
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
@@ -1690,7 +1788,6 @@ fn recipients_are_marked_by_the_pattern() {
 /// of what was mentioned before.
 #[test]
 fn clauses_heed_each_other() {
-    use conlang_engine::grammar::construction::{Construction, Pattern};
     use conlang_engine::grammar::functions::Reference;
     use conlang_engine::grammar::terms::{Alignment, Category};
     let (mut agreeing, mut bare, mut absolutive, mut pointed) = (0, 0, 0, 0);
@@ -1883,11 +1980,8 @@ fn sentences_follow_the_grammar() {
 /// for.
 #[test]
 fn constructions_follow_the_grammar() {
-    use conlang_engine::grammar::construction::{Construction, Pattern};
     use conlang_engine::grammar::functions::ClassifierUse;
-    use conlang_engine::grammar::terms::Category;
     use conlang_engine::grammar::{Lever, Niche};
-    use conlang_engine::lexicon::catalogue::Gram;
     let cat = catalogue();
     let mut seen: BTreeSet<(Construction, Pattern)> = BTreeSet::new();
     let mut classified = 0;
@@ -1967,7 +2061,6 @@ fn constructions_follow_the_grammar() {
 #[test]
 fn function_words_keep_to_their_maps() {
     use conlang_engine::grammar::functions::{ModalRange, Range, Reference, classifier_regions};
-    use conlang_engine::grammar::terms::Category;
     let uses = classifier_regions();
     let (mut articles, mut verbs, mut bound, mut open) = (0, 0, 0, 0);
     for (seed, record) in records().iter().enumerate() {
@@ -2054,7 +2147,6 @@ fn function_words_keep_to_their_maps() {
 /// Where no case marks a role, an adposition does.
 #[test]
 fn places_are_marked() {
-    use conlang_engine::grammar::terms::Category;
     let (mut by_case, mut by_adposition) = (0, 0);
     for (seed, record) in records().iter().enumerate() {
         for node in nodes(&record.root) {
@@ -2308,7 +2400,8 @@ fn words_follow_the_land() {
                 continue;
             };
             for l in &history.lexical_losses {
-                let of_grammar = l.concept == cat.grammar.distance.third;
+                let third = &cat.grammar.distance.third;
+                let of_grammar = l.concept == *third || l.concept.0 == INCLUSIVE;
                 let gone = unknown.contains(&l.concept) || of_grammar;
                 assert!(gone, "{at}: {}", l.concept.0);
                 assert!(lexicon.for_concept(&l.concept.0).is_none(), "{at}");

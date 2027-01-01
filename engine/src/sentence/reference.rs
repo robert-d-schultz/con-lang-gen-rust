@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use super::catalogue::{Choice, Clause, Head, Np};
+use super::catalogue::{Choice, Clause, Head, Np, Term};
 use crate::grammar::functions::Reference;
 
 /// What has been spoken of, and what will be.
@@ -15,6 +15,8 @@ pub(super) struct Discourse<'a> {
     mentioned: BTreeSet<String>,
     /// Those that later sentences mention.
     later: BTreeSet<String>,
+    /// The subject of the last clause.
+    subject: Option<Term>,
 }
 
 impl<'a> Discourse<'a> {
@@ -23,6 +25,7 @@ impl<'a> Discourse<'a> {
             choice,
             mentioned: BTreeSet::new(),
             later: BTreeSet::new(),
+            subject: None,
         }
     }
 
@@ -85,6 +88,17 @@ impl<'a> Discourse<'a> {
     }
 
     fn phrase(&mut self, np: &mut Np, open: bool, subject: bool) {
+        // A subject looks back by itself; elsewhere, 'his' in 'he sat in his
+        // house' is the subject's.
+        if subject {
+            let meant = match &np.head {
+                Head::Noun(t) => Some(t),
+                _ => np.stands_for.as_ref(),
+            };
+            self.subject = meant.cloned().or_else(|| self.subject.take());
+        } else if np.same && np.stands_for.is_none() && matches!(np.head, Head::Pronoun(_)) {
+            np.stands_for.clone_from(&self.subject);
+        }
         if let Some(owner) = &mut np.possessor {
             self.phrase(owner, open, false);
         }

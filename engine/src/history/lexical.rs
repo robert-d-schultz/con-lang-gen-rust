@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::events::{Epoch, LexicalChange, Span, Successor, WordLoss};
 use super::loans::{self, Exposure};
 use crate::data::Catalogue;
+use crate::grammar::terms::INCLUSIVE;
 use crate::language::Language;
 use crate::lexicon::catalogue::{Concept, ConceptId};
 use crate::lexicon::formation::{Parts, Workshop};
@@ -273,34 +274,67 @@ impl<'a> Draw<'a> {
         let new: Vec<&ConceptId> = new.collect();
         let mut named = BTreeSet::new();
         for concept in new.into_iter().filter_map(|c| cat.lexicon.concept(c)) {
-            let mut rng = self.stream(&format!("met/{}", concept.id));
-            let old = |c: &ConceptId| Some(self.parent.lexicon.for_concept(&c.0)?.id);
-            let made = self.shop.options(concept, &old, &self.used);
-            let like: Vec<&ConceptId> = self
-                .sources(&concept.id)
-                .filter(|c| self.owner.get(*c).is_some_and(|&id| !self.is_full(id)))
-                .collect();
-            let way = self.way(&mut rng, !like.is_empty(), !made.is_empty());
-            let successor = match (way, rng.choose(&like), rng.choose(&made)) {
-                (1, Some(&from), _) => Successor::Extension { from: from.clone() },
-                (2, _, Some((built, source))) => Successor::Coined {
-                    source: source.clone(),
-                    built: built.clone(),
-                },
-                _ => Successor::NewWord {
-                    source: self
-                        .shop
-                        .maker
-                        .root(concept.frequency, &mut rng, &self.used),
-                },
-            };
-            let Some(new) = self.enter(&successor) else {
-                continue;
-            };
-            named.insert(concept.id.clone());
-            self.change(&concept.id, now, (None, new), successor);
+            if self.name(concept, now) {
+                named.insert(concept.id.clone());
+            }
         }
         named
+    }
+
+    /// Finds a word for something that had none. Says whether there is one.
+    fn name(&mut self, concept: &'a Concept, now: Moment) -> bool {
+        let mut rng = self.stream(&format!("met/{}", concept.id));
+        let old = |c: &ConceptId| Some(self.parent.lexicon.for_concept(&c.0)?.id);
+        let made = self.shop.options(concept, &old, &self.used);
+        let like: Vec<&ConceptId> = self
+            .sources(&concept.id)
+            .filter(|c| self.owner.get(*c).is_some_and(|&id| !self.is_full(id)))
+            .collect();
+        let way = self.way(&mut rng, !like.is_empty(), !made.is_empty());
+        let successor = match (way, rng.choose(&like), rng.choose(&made)) {
+            (1, Some(&from), _) => Successor::Extension { from: from.clone() },
+            (2, _, Some((built, source))) => Successor::Coined {
+                source: source.clone(),
+                built: built.clone(),
+            },
+            _ => Successor::NewWord {
+                source: self
+                    .shop
+                    .maker
+                    .root(concept.frequency, &mut rng, &self.used),
+            },
+        };
+        let Some(new) = self.enter(&successor) else {
+            return false;
+        };
+        self.change(&concept.id, now, (None, new), successor);
+        true
+    }
+
+    /// Lets a 'we' that takes in the one spoken to come up beside the other,
+    /// or fall out of use. Says whether it did.
+    fn inclusive(&mut self, now: Moment, rng: &mut Stream) -> bool {
+        let data = &self.cat.lexical_change.inclusive;
+        let within = |p: Probability| p.scaled(u64::from(now.years), 1000);
+        let concept = ConceptId(INCLUSIVE.to_owned());
+        let Some(&lexeme) = self.owner.get(&concept) else {
+            let arises = rng.chance(within(data.arises_per_millennium));
+            let concept = self.cat.lexicon.concept(&concept);
+            return concept
+                .filter(|_| arises)
+                .is_some_and(|c| self.name(c, now));
+        };
+        if !rng.chance(within(data.lost_per_millennium)) {
+            return false;
+        }
+        self.owner.remove(&concept);
+        self.losses.push(WordLoss {
+            concept,
+            epoch: now.epoch,
+            date_bp: now.date_bp,
+            lexeme,
+        });
+        true
     }
 
     /// Lets the word for a concept give way to another, if it is its time.
@@ -423,6 +457,8 @@ pub fn draw(
 ) -> (Vec<LexicalChange>, Vec<WordLoss>) {
     let mut rng = Stream::new(seed, &format!("{}/lexicon/change", span.id));
     let mut loss_rng = Stream::new(seed, &format!("{}/lexicon/losses", span.id));
+    let mut we_rng = Stream::new(seed, &format!("{}/lexicon/inclusive", span.id));
+    let mut settled = false;
     let built = parent.lexicon.lexemes.iter();
     let built = built.filter_map(|l| Some((l.id, l.built.as_ref()?.parts)));
     let mut d = Draw {
@@ -455,6 +491,8 @@ pub fn draw(
             d.replace(concept, now, &mut rng, young.contains(&concept.id));
         }
         d.forget(now, &mut loss_rng);
+        // Once on a branch: what has just come is not lost again.
+        settled = settled || d.inclusive(now, &mut we_rng);
     }
     (d.changes, d.losses)
 }
