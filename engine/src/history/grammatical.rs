@@ -1069,7 +1069,7 @@ impl<'a> Draw<'a, '_, '_> {
             let best = open.iter().find(|p| p.always);
             let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
                 Some(_) if best.is_some_and(|b| Some(b.pattern) != now) => {
-                    (Cause::Drift, best.map(|p| p.pattern))
+                    (Cause::Forms, best.map(|p| p.pattern))
                 }
                 // The best pattern leaves no room for others.
                 Some(p) => {

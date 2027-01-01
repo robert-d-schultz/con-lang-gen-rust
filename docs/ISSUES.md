@@ -10,13 +10,14 @@ The 83 findings of the review of 31 December 2026, bugs and gaps alike, are in [
 
 ## Not believable
 
-Seen in `survey` over 200 families, December 2026, as differences between proto-languages, which are drawn to the frequencies of the world, and living languages, which the laws have been at.
+Seen in `survey` over 300 families, December 2026, as differences between proto-languages, which are drawn to the frequencies of the world, and living languages, which the laws have been at.
 
-- **Simple syllables hardly survive:** 12% of proto-languages, 1% of living languages. Complex ones are still somewhat too common, 44% against 30%: a language that has them seldom loses them all.
-- **Weight-sensitive stress** falls from 11% to 5%, since a stress shift never chooses it (`shift_stress`).
-- **Harmony** falls from 14% to 6%, since it never arises on a branch.
-- **Isolating languages** halve, from 16% to 8%.
-- **Changes of the stem** that mark a value by themselves are down to 1% of living languages, since final vowels are lost less often than before December 2026.
+- **Simple syllables hardly survive:** 12% of proto-languages, 1% of living languages. Complex ones are still somewhat too common, 40% against 30%: a language that has them seldom loses them all.
+- **The sound *f*** is in 65% of living languages, against 44% in the world: laws make it more often than they lose it, and what had [ɸ] now mostly has [f] or [h].
+- **Weight-sensitive stress** falls from 9% to 4%, since a stress shift never chooses it (`shift_stress`).
+- **Harmony** falls from 13% to 5%, since it never arises on a branch.
+- **Isolating languages** halve, from 17% to 8%.
+- **Changes of the stem** that mark a value by themselves are down to 2% of living languages, since final vowels are lost less often than before December 2026.
 
 ## Missing
 

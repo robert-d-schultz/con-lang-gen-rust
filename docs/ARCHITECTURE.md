@@ -54,7 +54,7 @@ So a stage's parameters say all that it needs, and none can use what has not bee
 
 1. The words that will be replaced are drawn, with the changes in numerals and kin terms and the epoch of each. New words join the forms at once, so that all laws shape them.
 2. The parent's allophones are put into its forms, since laws act on what people said.
-3. In each epoch, borrowed words come in, one to three sound laws apply, sporadic changes strike a few single words, and grammatical events follow, in that order.
+3. In each epoch, borrowed words come in, one to three sound laws apply, fewer if the epoch is short, sporadic changes strike a few single words, and grammatical events follow, in that order.
 4. At the end of the branch, stress and rhythm may shift.
 5. The analysis decides which new sounds are phonemes, and inventory, phonotactics and grammar are rebuilt from the forms.
 

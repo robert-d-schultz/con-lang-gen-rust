@@ -3914,7 +3914,7 @@
           }
         },
         "restressed_by": {
-          "description": "The rule that gave stress back to words whose stressed vowel the laws\nremoved, after the last law; absent when no word needed it.",
+          "description": "The rule that stressed the words that had no stress after the last\nlaw; absent when no word needed it.",
           "anyOf": [
             {
               "$ref": "#/$defs/StressRule"
@@ -4103,14 +4103,18 @@
           "description": "The rule itself: the rules of one law share its name.",
           "$ref": "#/$defs/Rule"
         },
-        "split": {
-          "$ref": "#/$defs/Split"
+        "splits": {
+          "description": "What became of its new sounds; those that fared alike are one split.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Split"
+          }
         }
       },
       "required": [
         "name",
         "rule",
-        "split"
+        "splits"
       ]
     },
     "Innovation": {
@@ -8526,16 +8530,12 @@
             "$ref": "#/$defs/Rule"
           }
         },
-        "split": {
-          "description": "For a law that made new sounds only in some surroundings, what\nbecame of them: allophones still, or phonemes.",
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Split"
-            },
-            {
-              "type": "null"
-            }
-          ]
+        "splits": {
+          "description": "For a law that made new sounds only in some surroundings, what\nbecame of them: allophones still, or phonemes. Those that fared\nalike are one split.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Split"
+          }
         },
         "trigger": {
           "$ref": "#/$defs/Trigger"
@@ -8632,7 +8632,7 @@
       ]
     },
     "Split": {
-      "description": "A law's new sounds and what became of them.",
+      "description": "New sounds of a law that fared alike, and what became of them.",
       "type": "object",
       "properties": {
         "lost": {
@@ -8644,6 +8644,13 @@
         },
         "outcome": {
           "$ref": "#/$defs/SplitOutcome"
+        },
+        "rules": {
+          "description": "The rules that make them, where they are allophones and other sounds\nthat the law changed are not. Empty if the law's own rules do.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
         },
         "sounds": {
           "type": "array",

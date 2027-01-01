@@ -71,6 +71,16 @@ const FIRST_CHAR: u32 = 0xE000;
 const LAST_CHAR: u32 = 0xF8FF;
 const NEXT_PLANE: u32 = 0xF_0000;
 
+/// Where a script of `n` signs starts, if `next` is the first code point
+/// that no other script took.
+const fn first_char(next: u32, n: u32) -> u32 {
+    if next < NEXT_PLANE && next + n > LAST_CHAR + 1 {
+        NEXT_PLANE
+    } else {
+        next
+    }
+}
+
 /// How a language came by its script.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -1251,9 +1261,7 @@ impl Scribe<'_> {
     /// Gives the signs their code points and names.
     fn encode(&self, script: &mut Script, romanization: &Orthography, next: &mut u32) {
         let n = u32::try_from(script.signs.len()).unwrap_or(0);
-        if *next <= LAST_CHAR && *next + n > LAST_CHAR + 1 {
-            *next = NEXT_PLANE;
-        }
+        *next = first_char(*next, n);
         let named = |s: Segment| romanization.spell_segment(s);
         let mut words = if script.logograms {
             self.cat.lexicon.sign_names()
@@ -1366,5 +1374,20 @@ impl Scribe<'_> {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scripts_stay_in_the_private_use_areas() {
+        assert_eq!(first_char(FIRST_CHAR, 30), FIRST_CHAR);
+        assert_eq!(first_char(LAST_CHAR - 29, 30), LAST_CHAR - 29);
+        assert_eq!(first_char(LAST_CHAR - 28, 30), NEXT_PLANE);
+        // The scripts before filled the first area to its end.
+        assert_eq!(first_char(LAST_CHAR + 1, 30), NEXT_PLANE);
+        assert_eq!(first_char(NEXT_PLANE + 30, 30), NEXT_PLANE + 30);
     }
 }

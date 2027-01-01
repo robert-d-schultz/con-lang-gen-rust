@@ -141,7 +141,7 @@ fn statements_agree_with_their_examples() {
                 let pronoun = s.words.iter().any(|w| me.is_some() && w.lexeme == me);
                 let kept = [
                     "is used beside it",
-                    "does not take the place",
+                    "does not take the place of a possessive pronoun",
                     "same person",
                 ];
                 let kept = kept.iter().any(|p| text.contains(p));

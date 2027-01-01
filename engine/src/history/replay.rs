@@ -32,8 +32,8 @@ const fn is_last(event: &GrammarEvent) -> bool {
 }
 
 /// Replays a branch on the parent: its lexical changes, then epoch by epoch
-/// its laws and grammatical changes on every form, stressing anew the words
-/// that lost their stress, mapping the new sounds that are allophones back
+/// its laws and grammatical changes on every form, stressing the words
+/// without stress, mapping the new sounds that are allophones back
 /// to their sources, and finishing the forms with the daughter's
 /// phonotactics and prosody. For a daughter made by [`evolve`](super::evolve), this gives
 /// exactly its lexicon and grammar.

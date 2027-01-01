@@ -2,7 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData};
+use super::catalogue::{CatalogueLaw, Load, Pressure, SoundChangeData, Timing};
+use super::counting::Renewals;
 use super::events::{self, Conversion, Span, WordLoss};
 use super::form::{self, Unit, apply_law, finish, law_applied, loose_word, sounds_of};
 use super::phonemicize::{self, Settled};
@@ -28,7 +29,7 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::{Prosody, Rhythm};
 use crate::phonology::rule::{Frame, Rule};
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Backness, Consonant, Manner, Place, Segment};
 use crate::phonology::tone::NamedToneRule;
 use crate::phonology::word::{Tone, Word};
 use crate::phonology::{Sounds, word_frame};
@@ -254,6 +255,9 @@ struct Epoch<'a> {
     number: u32,
     /// Its start, in years before the present.
     date_bp: u32,
+    /// Its length, and whether it is the last of the branch.
+    years: u32,
+    last: bool,
     /// Which lexemes of the state are in use in it: a law is drawn, and its
     /// effects logged, by those.
     alive: &'a [bool],
@@ -285,10 +289,28 @@ fn pace(
 
 /// How much of a load the words are under.
 fn load_of(load: Load, sounds: &BTreeSet<Segment>, words: &[&Vec<Unit>]) -> u32 {
-    let vowels = sounds.iter().filter(|s| s.is_vowel()).count();
+    let count = |of: &dyn Fn(&Segment) -> bool| sounds.iter().filter(|s| of(s)).count();
+    // The fricatives of a place that are voiceless, or voiced.
+    let fricatives = |at: Place, voiced: bool| {
+        let fits = |c: Consonant| {
+            c.manner == Manner::Fricative && c.place == at && c.phonation.is_voiced() == voiced
+        };
+        count(&|s| s.consonant().is_some_and(fits))
+    };
     let amount = match load {
-        Load::Vowels => vowels,
-        Load::Consonants => sounds.len() - vowels,
+        Load::Vowels => count(&|s| s.is_vowel()),
+        Load::Consonants => count(&|s| !s.is_vowel()),
+        Load::FrontRoundedVowels => count(&|s| {
+            let v = s.vowel();
+            v.is_some_and(|v| v.rounded && v.backness == Backness::Front)
+        }),
+        Load::DentalFricatives => {
+            fricatives(Place::Dental, false) + fricatives(Place::Dental, true)
+        }
+        Load::BilabialFricative => match fricatives(Place::Bilabial, false) {
+            0 => 0,
+            _ => 1 + fricatives(Place::Labiodental, false).min(1),
+        },
         // Rounded up, so that a single word counts.
         Load::Clusters => {
             let hard = words.iter().filter(|w| form::has_hard_cluster(w)).count();
@@ -318,6 +340,17 @@ fn resistance(
     burdens.chain(broken.then_some(d.harmony_broken)).min()
 }
 
+/// How many laws an epoch has, in proportion to its length: each of those a
+/// whole one would have is let through with the chance that it falls within
+/// the years there are. A branch that comes to its end with no law yet has
+/// one all the same.
+fn number_of_laws(t: &Timing, epoch: &Epoch<'_>, none_yet: bool, rng: &mut Stream) -> u32 {
+    let whole = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
+    let share = Probability::ALWAYS.scaled(u64::from(epoch.years), u64::from(t.epoch_years));
+    let n: u32 = (0..whole).map(|_| u32::from(rng.chance(share))).sum();
+    if epoch.last && none_yet { n.max(1) } else { n }
+}
+
 /// Draws and applies the laws of one epoch.
 fn run_laws(
     cat: &Catalogue,
@@ -332,9 +365,9 @@ fn run_laws(
         date_bp,
         alive,
         neighbours,
+        ..
     } = epoch;
     let d = &cat.sound_changes;
-    let t = &d.timing;
     let base = &parent.phonology.phonotactics;
     let least = d.min_affected_words;
     let spread = cat.world.spread;
@@ -346,7 +379,7 @@ fn run_laws(
         let had = neighbours.iter().find(|n| n.laws.iter().any(recent));
         had.map(|n| n.lender.clone())
     };
-    let n = rng.range_inclusive(t.laws_per_epoch_min, t.laws_per_epoch_max);
+    let n = number_of_laws(&d.timing, &epoch, laws.log.is_empty(), rng);
     for _ in 0..n {
         let phonemes = state.phonemes_in_use(alive);
         let tonal = !state.tones().is_empty();
@@ -367,9 +400,9 @@ fn run_laws(
             .collect();
         let weight = |l: &&CatalogueLaw| {
             let factor = model(l).map_or(1, |_| spread.law_factor);
-            let eases = |(p, _): &&(Pressure, u32)| Some(p.load) == l.eases;
-            let relief = loads.iter().find(eases);
-            l.weight * factor * relief.map_or(100, |(p, load)| p.relief(*load))
+            let eased = loads.iter().filter(|(p, _)| l.eases.contains(&p.load));
+            let relief = eased.map(|(p, load)| p.relief(*load)).max();
+            l.weight * factor * relief.unwrap_or(100)
         };
         // A law that would leave an inventory no language has is drawn again,
         // and so, mostly, is one that leaves a sound without its partner.
@@ -426,7 +459,7 @@ fn run_laws(
                 language,
             }),
             affected,
-            split: None,
+            splits: Vec::new(),
         });
         laws.stages.push(state.lexemes.clone());
     }
@@ -548,8 +581,8 @@ fn epoch_stages(
             let maps: Vec<BTreeMap<Segment, Segment>> = laws[..done]
                 .iter()
                 .rev()
-                .filter_map(|c| c.split.as_ref())
-                .chain(history.inherited.iter().rev().map(|i| &i.split))
+                .flat_map(|c| &c.splits)
+                .chain(history.inherited.iter().rev().flat_map(|i| &i.splits))
                 .filter(|s| allophonic(s))
                 .map(Split::restore_map)
                 .collect();
@@ -738,11 +771,6 @@ fn note_missed(
     earlier: &[SoundChange],
     frame: Frame<'_>,
 ) {
-    // An allophone that a law left behind is not in a borrowed phoneme.
-    let lasting = |c: &SoundChange| {
-        let split = c.split.as_ref();
-        split.is_none_or(|s| s.outcome != SplitOutcome::Allophonic)
-    };
     for c in changes {
         let late = c.enters_late();
         let Successor::Loan { source, missed, .. } = &mut c.successor else {
@@ -752,8 +780,12 @@ fn note_missed(
         let over = if late { laws } else { earlier };
         *missed = (1..)
             .zip(over)
-            .filter(|(_, l)| if late { l.epoch < c.epoch } else { lasting(l) })
-            .filter(|(_, l)| form::law_applied(&l.rules, &word, frame, true).is_some())
+            .filter(|(_, l)| !late || l.epoch < c.epoch)
+            // An allophone that a law left behind is not in a borrowed phoneme.
+            .filter(|(_, l)| match late {
+                true => form::law_applied(&l.rules, &word, frame, true).is_some(),
+                false => l.would_change(&word, frame),
+            })
             .map(|(number, _)| number)
             .collect();
     }
@@ -762,19 +794,37 @@ fn note_missed(
 /// Evolves `parent` into a daughter along one edge of the tree.
 #[must_use]
 pub fn evolve(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Evolved {
-    let by_weight = StressRule::WeightSensitive;
-    let evolved = run(seed, cat, parent, branch, true);
-    let mut changes = evolved.history.prosody_changes.iter();
-    let levelled = changes
-        .any(|c| matches!(c, ProsodyChange::StressLevelled { rule, .. } if *rule == by_weight));
-    // What a syllable weighs is only known when the daughter's own syllables
-    // and phonemes are. If some words turn out not to follow the rule after
-    // all, their stress was not levelled.
-    if levelled && evolved.language.phonology.prosody.stress != Some(by_weight) {
-        return run(seed, cat, parent, branch, false);
+    let weight = StressRule::WeightSensitive;
+    let mut by_weight = true;
+    let mut renewals = Renewals::new();
+    let mut again = 0;
+    loop {
+        let evolved = run(seed, cat, parent, branch, by_weight, &renewals);
+        let mut changes = evolved.history.prosody_changes.iter();
+        let levelled = changes
+            .any(|c| matches!(c, ProsodyChange::StressLevelled { rule, .. } if *rule == weight));
+        let language = &evolved.language;
+        // What a syllable weighs is only known when the daughter's own
+        // syllables and phonemes are. If some words turn out not to follow
+        // the rule after all, their stress was not levelled.
+        if by_weight && levelled && language.phonology.prosody.stress != Some(weight) {
+            by_weight = false;
+            continue;
+        }
+        // Nor is it known before the laws have run which numbers they make
+        // alike. New words may bring other laws, and those other likenesses.
+        let numbers = (&language.numerals, &language.lexicon);
+        let alike = counting::tell_apart(&mut renewals, numbers, &evolved.stages);
+        again += 1;
+        if !alike || again > RENEWALS_MAX {
+            return evolved;
+        }
     }
-    evolved
 }
+
+/// How often a branch is run again to tell its numbers apart. Two or three
+/// times are mostly enough.
+const RENEWALS_MAX: u32 = 30;
 
 /// The words that come and go on a branch.
 struct Words {
@@ -788,7 +838,13 @@ struct Words {
 
 /// Draws which words are replaced, and when. New words join the forms from
 /// the start, so every law of the branch shapes them.
-fn draw_words(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_>) -> Words {
+fn draw_words(
+    seed: Seed,
+    cat: &Catalogue,
+    parent: &Language,
+    branch: &Branch<'_>,
+    renewals: &Renewals,
+) -> Words {
     let id = branch.id;
     let t = &cat.sound_changes.timing;
     let span = Span {
@@ -820,6 +876,7 @@ fn draw_words(seed: Seed, cat: &Catalogue, parent: &Language, branch: &Branch<'_
         &mut changes,
     );
     let kinship = kin::draw(seed, cat, parent, &span, &mut changes);
+    counting::renew(seed, cat, parent, &span, renewals, &mut changes);
     let life = lexical::outcome(&parent.lexicon, &changes, &losses);
     Words {
         changes,
@@ -865,7 +922,8 @@ fn run_epochs(
         stages: vec![state.lexemes.clone()],
         trials: Trials::new(cat, parent.phonology.word_frame()),
     };
-    for epoch in 1..=branch.epochs(t.epoch_years) {
+    let epochs = branch.epochs(t.epoch_years);
+    for epoch in 1..=epochs {
         let date_bp = branch.epoch_start(epoch, t.epoch_years);
         let neighbours: Vec<&Exposure> =
             (branch.contacts.iter().filter(|c| c.epoch <= epoch)).collect();
@@ -887,6 +945,8 @@ fn run_epochs(
             Epoch {
                 number: epoch,
                 date_bp,
+                years: branch.epoch_length(epoch, t.epoch_years),
+                last: epoch == epochs,
                 alive: &alive,
                 neighbours: &neighbours,
             },
@@ -989,17 +1049,20 @@ fn follow_splits(
     stages: &[Vec<Vec<Unit>>],
     evidence: &Evidence,
     word: Frame<'_>,
-) -> Vec<Option<Split>> {
+) -> Vec<split::Parts> {
     let own = spoken.iter().map(|r| std::slice::from_ref(&r.rule));
     let laws = log.iter().map(|c| c.rules.as_slice());
     let changes: Vec<&[Rule]> = own.chain(laws).collect();
     let mut splits = split::follow(&changes, &evidence.select(stages), spoken.len(), word);
     // One of the parent's rules may show in none but the other words. It
     // acted on the forms all the same, so it is judged by them.
-    if splits.iter().take(spoken.len()).any(Option::is_none) {
+    let mut own = splits.iter().take(spoken.len());
+    if own.any(|s| s.parts.is_empty()) {
         let by_all = split::follow(&changes, stages, spoken.len(), word);
         for (s, all) in splits.iter_mut().zip(by_all).take(spoken.len()) {
-            *s = s.take().or(all);
+            if s.parts.is_empty() {
+                *s = all;
+            }
         }
     }
     splits
@@ -1035,28 +1098,31 @@ fn note_lost(
         (0..).map(law).zip(stages).skip(k + 1).collect()
     };
     for (k, i) in inherited.iter_mut().enumerate() {
-        i.split.note_lost(inventory, &since(k));
+        for s in &mut i.splits {
+            s.note_lost(inventory, &since(k));
+        }
     }
     for (k, c) in log.iter_mut().enumerate() {
-        if let Some(s) = &mut c.split {
+        for s in &mut c.splits {
             s.note_lost(inventory, &since(spoken + k));
         }
     }
 }
 
 /// One run of a branch. `by_weight` is whether stress may be levelled by the
-/// weight of syllables.
+/// weight of syllables, and `renewals` are the numbers that get new words.
 fn run(
     seed: Seed,
     cat: &Catalogue,
     parent: &Language,
     branch: &Branch<'_>,
     by_weight: bool,
+    renewals: &Renewals,
 ) -> Evolved {
     let id = branch.id;
     let stream = |name: &str| Stream::new(seed, &format!("{id}/{name}"));
     let t = &cat.sound_changes.timing;
-    let mut words = draw_words(seed, cat, parent, branch);
+    let mut words = draw_words(seed, cat, parent, branch, renewals);
     let mut state = State::new(parent, &words.changes);
     let years = branch.start_bp.saturating_sub(branch.end_bp);
     let mut tone_rng = stream("phonology/tone-rules");
@@ -1089,7 +1155,7 @@ fn run(
     let mut stages: Vec<Vec<Vec<Unit>>> = stages.iter().map(|s| select(s, &keep)).collect();
     let law_stages: Vec<Vec<Vec<Unit>>> = law_stages.iter().map(|s| select(s, &keep)).collect();
     let ids = state.ids.clone();
-    // A word that lost its stressed vowel is stressed anew before its sounds
+    // A word without stress is stressed before its sounds
     // are analysed, since stress may be what makes a sound predictable.
     let restressed_by = state.restress();
     let mut stress_changes = Vec::new();
@@ -1293,23 +1359,25 @@ fn trace_causes(
     ids: &[LexemeId],
     word: Frame<'_>,
 ) -> Causes {
-    let phonemic = |s: &Split| s.outcome != SplitOutcome::Allophonic;
+    let allophones = |splits: &[Split]| {
+        let still = splits.iter().filter(|s| s.is_allophonic());
+        still.flat_map(|s| &s.sounds).map(|p| p.to).collect()
+    };
     let own = spoken.iter().map(|r| {
         let at = inherited.iter().position(|i| i.rule == r.rule);
+        let splits = at.map_or(&[][..], |k| &inherited[k].splits);
         causes::Step {
             rules: std::slice::from_ref(&r.rule),
             cause: at
-                .filter(|&k| phonemic(&inherited[k].split))
+                .filter(|&k| !inherited[k].is_allophonic())
                 .map(causes::Cause::Inherited),
+            allophones: allophones(splits),
         }
     });
     let laws = log.iter().enumerate().map(|(law, c)| causes::Step {
         rules: &c.rules,
-        cause: c
-            .split
-            .as_ref()
-            .is_none_or(phonemic)
-            .then_some(causes::Cause::Law { law, rule: 0 }),
+        cause: (!c.is_allophonic()).then_some(causes::Cause::Law { law, rule: 0 }),
+        allophones: allophones(&c.splits),
     });
     let steps: Vec<causes::Step<'_>> = own.chain(laws).collect();
     causes::trace(&steps, stages, ids, word)
@@ -1318,6 +1386,49 @@ fn trace_causes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn laws_come_in_proportion_to_the_years() {
+        let timing = Timing {
+            epoch_years: 500,
+            laws_per_epoch_min: 1,
+            laws_per_epoch_max: 3,
+        };
+        let mut rng = Stream::new(Seed(1), "laws");
+        let mut laws_in = |years, last, none_yet| -> u32 {
+            let epoch = Epoch {
+                number: 1,
+                date_bp: 2000,
+                years,
+                last,
+                alive: &[],
+                neighbours: &[],
+            };
+            let one = |_| number_of_laws(&timing, &epoch, none_yet, &mut rng);
+            (0..10_000).map(one).sum()
+        };
+        for (years, want) in [(500, 20_000), (300, 12_000), (100, 4_000)] {
+            let n = laws_in(years, true, false);
+            assert!(n.abs_diff(want) < 400, "{years} years: {n}");
+        }
+        // Each of these branches has one at least.
+        assert!(laws_in(100, true, true) >= 10_000);
+        assert!(laws_in(100, false, true) < 10_000);
+    }
+
+    #[test]
+    fn rare_sounds_are_a_load_of_their_own() {
+        let load = |load, sounds: &str| {
+            let sounds = crate::phonology::ipa::parse_segments(sounds).expect("parses");
+            load_of(load, &sounds.into_iter().collect(), &[])
+        };
+        assert_eq!(load(Load::FrontRoundedVowels, "aiuyyːøɯ"), 3);
+        assert_eq!(load(Load::DentalFricatives, "θðszt"), 2);
+        // [β] and [v] are not what [ɸ] is taken for.
+        assert_eq!(load(Load::BilabialFricative, "fβvp"), 0);
+        assert_eq!(load(Load::BilabialFricative, "ɸv"), 1);
+        assert_eq!(load(Load::BilabialFricative, "ɸf"), 2);
+    }
 
     #[test]
     fn the_epochs_cover_the_branch_exactly() {

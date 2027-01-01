@@ -55,7 +55,8 @@ impl Phonology {
     /// What a rule needs to know to apply to a whole word of this language.
     #[must_use]
     pub fn word_frame(&self) -> Frame<'_> {
-        word_frame(&self.phonotactics, &self.prosody)
+        let long = self.inventory.all().any(segment::is_geminate);
+        word_frame(&self.phonotactics, &self.prosody).with_long_consonants(long)
     }
 
     /// A word as it is pronounced.

@@ -88,7 +88,7 @@
 // says: no engine logic lives here. All record text goes through
 // textContent, never innerHTML.
 
-const SUPPORTED_SCHEMA = 39;
+const SUPPORTED_SCHEMA = 40;
 let record = null;
 let current = null;   // the selected tree node
 let tab = "phonology";
@@ -779,7 +779,7 @@ function history() {
       String(i + 1), c.name, el("span", {}, c.rules.flatMap((r, j) => [j ? el("br") : "", ipa(r)])), year(c.date_bp),
       el("details", {}, el("summary", {}, String(c.affected.length)),
         el("div", {}, c.affected.map((x) => el("div", {}, ipa(`${x.before} > ${x.after}`), " ", el("span", { class: "muted" }, `‘${gloss(x.lexeme)}’`))))),
-      c.split ? `${c.split.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${c.split.outcome.status}${c.split.outcome.after ? ` after law ${c.split.outcome.after}` : ""}${(c.split.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}` : "",
+      (c.splits || []).map((s) => `${s.sounds.map((p) => `${p.from} > ${p.to}`).join(", ")}: ${s.outcome.status}${s.outcome.after ? ` after law ${s.outcome.after}` : ""}${(s.lost || []).map((x) => `; ${x.sound} later lost${x.after ? ` (law ${x.after})` : ""}`).join("")}`).join(". "),
       worn(i + 1), found(i + 1), c.trigger && c.trigger.neighbour ? nameOf(c.trigger.neighbour.language) : "",
     ])),
     ...((h.sporadic_changes || []).length ? [

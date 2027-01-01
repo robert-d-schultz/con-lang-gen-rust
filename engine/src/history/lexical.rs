@@ -319,10 +319,12 @@ impl<'a> Draw<'a> {
         let concept = ConceptId(INCLUSIVE.to_owned());
         let Some(&lexeme) = self.owner.get(&concept) else {
             let arises = rng.chance(within(data.arises_per_millennium));
-            let concept = self.cat.lexicon.concept(&concept);
-            return concept
-                .filter(|_| arises)
-                .is_some_and(|c| self.name(c, now));
+            let known = self.cat.lexicon.concept(&concept);
+            let named = known.filter(|_| arises).is_some_and(|c| self.name(c, now));
+            // It has a paradigm from now on, as the other pronouns have.
+            self.protected
+                .extend(self.owner.get(&concept).filter(|_| named));
+            return named;
         };
         if !rng.chance(within(data.lost_per_millennium)) {
             return false;

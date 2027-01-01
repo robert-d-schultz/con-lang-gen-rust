@@ -2,10 +2,10 @@
 //! the parent's allophones into the forms the laws act on, and, when the
 //! laws have run, taking those that are still predictable out again.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
-use super::form::{Unit, apply_law, law_applied};
-use super::split::{self, Split, SplitOutcome};
+use super::form::{Unit, apply_law, law_applied, sounds_of};
+use super::split::{self, Part, Parts, Split, SplitOutcome};
 use super::state::State;
 use super::{InheritedAllophony, SoundChange, select};
 use crate::data::Catalogue;
@@ -63,15 +63,18 @@ pub(super) struct Settled {
 
 /// Settles which new sounds are allophones. `splits` holds one entry per
 /// change: the parent's rules in `spoken`, then the laws in `log`. Each
-/// split still allophonic in the lexemes is checked against every word,
-/// latest change first; if it holds, its new sounds are mapped back to
-/// their sources everywhere. The laws' splits go into the log. The words
+/// split is checked against every word, latest change first; if its new
+/// sounds are predictable, they are mapped back to their sources
+/// everywhere. What a later allophone had hidden may show again by this, so
+/// those that the lexemes called phonemes are checked too. A law whose new sounds are all allophones is
+/// one of the daughter's allophonic rules as it is; of another, only its
+/// bearing on the sounds in question is. The laws' splits go into the log. The words
 /// stood in the frame `then` while the laws ran, and stand in the frame
 /// `now` in the daughter, whose secondary stress may be another.
 pub(super) fn settle(
     spoken: &[AllophonicRule],
     log: &mut [SoundChange],
-    splits: Vec<Option<Split>>,
+    splits: Vec<Parts>,
     stages: &[Vec<Vec<Unit>>],
     state: &mut State<'_>,
     (then, now): (Frame<'_>, Frame<'_>),
@@ -84,74 +87,96 @@ pub(super) fn settle(
             log[k - n].rules.clone()
         }
     };
-    let mut kept = BTreeSet::new();
-    let mut outcomes: Vec<Option<Split>> = Vec::new();
-    for (k, s) in splits.into_iter().enumerate().rev() {
-        let s = s.map(|mut s| {
-            if s.outcome == SplitOutcome::Allophonic {
-                let back = s.restore_map();
-                let words = state.words();
-                let plain: Vec<&[Unit]> = words.iter().map(|w| w.as_slice()).collect();
-                if split::predictable(&rules_of(k, log), &back, &plain, now) {
-                    // Only the new sounds still said are allophones now.
-                    s.sounds
-                        .retain(|p| words.iter().copied().flatten().any(|u| u.seg == p.to));
-                    state.restore(&back);
-                    kept.insert(k);
-                } else {
-                    s.outcome = SplitOutcome::Phonemic { after: None };
-                }
+    // The rules of each change that are allophonic now.
+    let mut kept: BTreeMap<usize, Vec<Rule>> = BTreeMap::new();
+    let mut outcomes: Vec<Vec<Split>> = Vec::new();
+    for (k, mut found) in splits.into_iter().enumerate().rev() {
+        let rules = rules_of(k, log);
+        if let Some(mut whole) = found.whole(&rules)
+            && settled(&mut whole, state, now)
+        {
+            found.parts = vec![(whole, SplitOutcome::Allophonic)];
+            let mut split = found.gathered();
+            split.iter_mut().for_each(|s| s.rules.clear());
+            outcomes.push(split);
+            kept.insert(k, rules);
+            continue;
+        }
+        // Sounds that belonged together after the law may part by the end.
+        let apart = |(part, outcome): (Part, SplitOutcome)| {
+            let parts = part.by_source().into_iter();
+            parts.map(move |p| (p, outcome))
+        };
+        found.parts = found.parts.into_iter().flat_map(apart).collect();
+        for (part, outcome) in found.parts.iter_mut().rev() {
+            if outcome.is_here() && settled(part, state, now) {
+                *outcome = SplitOutcome::Allophonic;
+            } else if *outcome == SplitOutcome::Allophonic {
+                *outcome = SplitOutcome::Phonemic { after: None };
             }
-            s
-        });
-        outcomes.push(s);
+        }
+        let split = found.gathered();
+        let own: Vec<Rule> = split.iter().flat_map(|s| s.rules.clone()).collect();
+        if !own.is_empty() {
+            kept.insert(k, own);
+        }
+        outcomes.push(split);
     }
     outcomes.reverse();
     let mut inherited = Vec::new();
-    for (k, s) in outcomes.into_iter().enumerate() {
+    for (k, splits) in outcomes.into_iter().enumerate() {
         if k < n {
-            if let Some(split) = s {
-                inherited.push(InheritedAllophony {
-                    name: spoken[k].name.clone(),
-                    rule: spoken[k].rule.clone(),
-                    split,
-                });
-            }
+            inherited.push(InheritedAllophony {
+                name: spoken[k].name.clone(),
+                rule: spoken[k].rule.clone(),
+                splits,
+            });
         } else {
-            log[k - n].split = s;
+            log[k - n].splits = splits;
         }
     }
-    let from_parent = spoken
-        .iter()
-        .enumerate()
-        .filter(|(k, _)| kept.contains(k))
-        .map(|(_, r)| r.clone())
+    let laws = kept.split_off(&n);
+    let named = |name: &str, rule: Rule| AllophonicRule {
+        name: name.to_owned(),
+        rule,
+    };
+    let from_parent = kept
+        .into_iter()
+        .flat_map(|(k, rules)| rules.into_iter().map(move |r| named(&spoken[k].name, r)))
         .collect();
     // A law's rules that did anything, under the law's name.
-    let from_laws = kept
-        .iter()
-        .filter(|&&k| k >= n)
-        .flat_map(|&k| {
-            let change = &log[k - n];
-            change
-                .rules
-                .iter()
-                .filter(move |r| {
-                    stages[k]
-                        .iter()
-                        .any(|w| law_applied(std::slice::from_ref(*r), w, then, true).is_some())
-                })
-                .map(|r| AllophonicRule {
-                    name: change.name.clone(),
-                    rule: r.clone(),
-                })
-        })
-        .collect();
+    let works = |k: usize, r: &Rule| {
+        let one = std::slice::from_ref(r);
+        let mut words = stages[k].iter();
+        words.any(|w| law_applied(one, w, then, true).is_some())
+    };
+    let mut from_laws = Vec::new();
+    for (k, rules) in laws {
+        let rules = rules.into_iter().filter(|r| works(k, r));
+        from_laws.extend(rules.map(|r| named(&log[k - n].name, r)));
+    }
     Settled {
         from_parent,
         from_laws,
         inherited,
     }
+}
+
+/// Whether the new sounds of `part` are said and predictable in every word. If so,
+/// they are mapped back to their sources everywhere, and only those that
+/// were still said are left in it.
+fn settled(part: &mut Part, state: &mut State<'_>, now: Frame<'_>) -> bool {
+    let words = state.words();
+    let plain: Vec<&[Unit]> = words.iter().map(|w| w.as_slice()).collect();
+    if !split::occurs(&part.back, words.iter().copied())
+        || !split::predictable(&part.rules, &part.back, &plain, now)
+    {
+        return false;
+    }
+    let said = sounds_of(words.into_iter().flatten());
+    state.restore(&part.back);
+    part.back.retain(|to, _| said.contains(to));
+    true
 }
 
 /// The parent's allophonic rules that were not in the forms the branch

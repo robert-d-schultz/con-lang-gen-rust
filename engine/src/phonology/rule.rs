@@ -172,6 +172,13 @@ pub enum Edit {
     Copy(Attribute, Side),
 }
 
+impl Edit {
+    /// Whether it changes the sound itself, and the same way everywhere.
+    const fn is_plain(&self) -> bool {
+        !matches!(self, Self::Copy(..) | Self::Set(FeatureSpec::Tone(_)))
+    }
+}
+
 /// The left-hand side of a rule.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Target {
@@ -180,6 +187,17 @@ pub enum Target {
     Pattern(Pattern),
     /// Two neighbours, which only a metathesis rewrites.
     Pair(Pattern, Pattern),
+}
+
+impl Target {
+    /// Whether any of what it matches is of a kind.
+    fn has(&self, of_kind: impl Fn(&Pattern) -> bool) -> bool {
+        match self {
+            Self::Nothing => false,
+            Self::Pattern(p) => of_kind(p),
+            Self::Pair(a, b) => of_kind(a) || of_kind(b),
+        }
+    }
 }
 
 /// The right-hand side of a rule.
@@ -280,6 +298,23 @@ impl NaturalClass {
         self.0.iter().all(|s| s.matches_in(seg, marks))
     }
 
+    /// The class with but one of its vowels left in it.
+    #[must_use]
+    fn of_sound(&self, sound: Segment) -> Self {
+        let mut specs = self.0.clone();
+        if let Segment::Vowel(v) = sound {
+            let own = [
+                FeatureSpec::Height(v.height),
+                FeatureSpec::Backness(v.backness),
+                FeatureSpec::Binary(Binary::Round, v.rounded),
+                FeatureSpec::Binary(Binary::Nasal, v.nasal),
+                FeatureSpec::Binary(Binary::Long, v.long),
+            ];
+            specs.extend(own.into_iter().filter(|s| !self.0.contains(s)));
+        }
+        Self(specs)
+    }
+
     /// Whether any spec is a stress condition.
     #[must_use]
     pub fn mentions_stress(&self) -> bool {
@@ -349,6 +384,8 @@ pub struct Frame<'a> {
     pub onsets: &'a [Vec<Segment>],
     /// The secondary stress of a language that has it.
     pub rhythm: Option<Rhythm>,
+    /// Whether the language tells long consonants from short ones.
+    pub long_consonants: bool,
 }
 
 impl<'a> Frame<'a> {
@@ -360,6 +397,16 @@ impl<'a> Frame<'a> {
             right: Edge::Word,
             onsets,
             rhythm: None,
+            long_consonants: false,
+        }
+    }
+
+    /// The same frame in a language that has long consonants, or has not.
+    #[must_use]
+    pub const fn with_long_consonants(self, long_consonants: bool) -> Self {
+        Self {
+            long_consonants,
+            ..self
         }
     }
 
@@ -468,6 +515,10 @@ pub trait Carrier: Copy {
     fn swapped(first: Self, second: Self) -> [Self; 2] {
         [second, first]
     }
+    /// Hands on what the string cannot be without, such as the word's stress,
+    /// when `lost` has been deleted from it: `rest` is what is left, and `at`
+    /// the place in it where `lost` stood.
+    fn bequeathed(_lost: Self, _rest: &mut [Self], _at: usize) {}
 }
 
 impl Carrier for Segment {
@@ -943,12 +994,14 @@ impl Rule {
             pattern.matches_unit(&units[i]) && self.fits(units, (i, i + 1), frame, &syllables)
         })?;
         let mut out = units.to_vec();
-        out.remove(first);
+        let lost = out.remove(first);
+        T::bequeathed(lost, &mut out, first);
         syllables = self.syllables(&out, frame);
         let mut i = first;
         while i < out.len() {
             if pattern.matches_unit(&out[i]) && self.fits(&out, (i, i + 1), frame, &syllables) {
-                out.remove(i);
+                let lost = out.remove(i);
+                T::bequeathed(lost, &mut out, i);
                 syllables = self.syllables(&out, frame);
             } else {
                 i += 1;
@@ -1086,29 +1139,53 @@ impl Rule {
     /// Whether the rule has to do with tone, as a condition or a result.
     #[must_use]
     pub fn mentions_tone(&self) -> bool {
-        let target = matches!(&self.target, Target::Pattern(p) if p.mentions_tone());
         let around = |e: &EnvItem| matches!(e, EnvItem::Pattern(p) if p.mentions_tone());
-        target || self.sets_tone() || self.left.iter().chain(&self.right).any(around)
+        self.target.has(Pattern::mentions_tone)
+            || self.sets_tone()
+            || self.left.iter().chain(&self.right).any(around)
     }
 
     /// Whether the rule asks for anything but the sound it changes.
     #[must_use]
     pub fn is_conditioned(&self) -> bool {
         let around = !self.left.is_empty() || !self.right.is_empty();
-        around
-            || self.mentions_stress()
-            || matches!(&self.target, Target::Pattern(p) if p.mentions_tone())
+        around || self.mentions_stress() || self.target.has(Pattern::mentions_tone)
+    }
+
+    /// The rule as it bears on one sound alone, which it calls by its name;
+    /// `None` if it leaves that sound as it is.
+    #[must_use]
+    pub fn for_sound(&self, sound: Segment) -> Option<Self> {
+        let Target::Pattern(pattern) = &self.target else {
+            return None;
+        };
+        if !pattern.matches(sound) {
+            return None;
+        }
+        let target = match pattern {
+            // A name says nothing of stress and tone.
+            Pattern::Class(c) if pattern.mentions_stress() || pattern.mentions_tone() => {
+                Pattern::Class(c.of_sound(sound))
+            }
+            _ => Pattern::Segment(sound),
+        };
+        let output = match (&self.output, self.context_free_effect(sound)) {
+            (Output::Edits(edits), Some(Some(to))) if edits.iter().all(Edit::is_plain) => {
+                Output::Segment(to)
+            }
+            (output, _) => output.clone(),
+        };
+        Some(Self {
+            target: Target::Pattern(target),
+            output,
+            ..self.clone()
+        })
     }
 
     /// Whether the target or environment mentions stress.
     #[must_use]
     pub fn mentions_stress(&self) -> bool {
-        let target = match &self.target {
-            Target::Nothing => false,
-            Target::Pattern(p) => p.mentions_stress(),
-            Target::Pair(a, b) => a.mentions_stress() || b.mentions_stress(),
-        };
-        target
+        self.target.has(Pattern::mentions_stress)
             || self
                 .left
                 .iter()
@@ -1617,6 +1694,43 @@ mod tests {
     }
 
     #[test]
+    fn a_rule_can_be_narrowed_to_one_sound() {
+        let of = |rule: &str, sound: &str| {
+            let rule: Rule = rule.parse().expect("parses");
+            let sound = crate::phonology::ipa::parse_segment(sound).expect("parses");
+            rule.for_sound(sound).map(|r| r.to_string())
+        };
+        let assibilation = "[place=alveolar manner=stop] > [+delrel] / _ i";
+        assert_eq!(of(assibilation, "t").as_deref(), Some("t > t͡s / _ i"));
+        assert_eq!(of(assibilation, "k"), None);
+        let nasals = "[+nasal -syllabic] > [place=@next] / _ [-sonorant]";
+        assert_eq!(
+            of(nasals, "n").as_deref(),
+            Some("n > [place=@next] / _ [-sonorant]")
+        );
+        let stressed = "[+syllabic +main -long] > [+long] / _ C V";
+        assert_eq!(
+            of(stressed, "a").as_deref(),
+            Some("[+syllabic +main -long height=open backness=central -round -nasal] > aː / _ C V")
+        );
+    }
+
+    #[test]
+    fn a_pair_can_ask_for_stress_and_tone() {
+        let rule = |s: &str| s.parse::<Rule>().expect("parses");
+        let plain = rule("V r > 2 1");
+        assert!(!plain.is_conditioned() && !plain.mentions_tone());
+        for tonal in [
+            "[+syllabic tone=high] r > 2 1",
+            "r [+syllabic tone=none] > 2 1",
+        ] {
+            assert!(rule(tonal).mentions_tone() && rule(tonal).is_conditioned());
+        }
+        let stressed = rule("r [+syllabic -stress] > 2 1");
+        assert!(stressed.is_conditioned() && !stressed.mentions_tone());
+    }
+
+    #[test]
     fn deletions_apply_from_left_to_right() {
         let syncope = "V > Ø / V C _ C V";
         assert_eq!(run(syncope, "kalidu"), "kaldu");
@@ -1656,8 +1770,7 @@ mod tests {
             let frame = Frame {
                 left,
                 right,
-                onsets: &[],
-                rhythm: None,
+                ..WORD_EDGES
             };
             render_segments(&rule.apply_in(&parse_segments(s).unwrap(), frame))
         };

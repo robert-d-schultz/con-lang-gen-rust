@@ -118,12 +118,33 @@ pub struct SoundChange {
     /// Every lexeme it changed, in lexicon order.
     pub affected: Vec<Affected>,
     /// For a law that made new sounds only in some surroundings, what
-    /// became of them: allophones still, or phonemes.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub split: Option<Split>,
+    /// became of them: allophones still, or phonemes. Those that fared
+    /// alike are one split.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub splits: Vec<Split>,
 }
 
 impl SoundChange {
+    /// Whether it made nothing but allophones.
+    #[must_use]
+    pub fn is_allophonic(&self) -> bool {
+        self.splits.iter().any(Split::is_whole_law)
+    }
+
+    /// Whether it would change `word` in more than its allophones.
+    fn would_change(&self, word: &[Unit], frame: Frame<'_>) -> bool {
+        let Some(mut after) = form::law_applied(&self.rules, word, frame, true) else {
+            return false;
+        };
+        let mut before = word.to_vec();
+        for s in self.splits.iter().filter(|s| s.is_allophonic()) {
+            let back = s.restore_map();
+            split::restore(&mut before, &back);
+            split::restore(&mut after, &back);
+        }
+        before != after
+    }
+
     /// The rules that changed a word, applied in the frame `word` of the
     /// parent. Of a law on both voiceless and voiced stops, in a language
     /// without the voiced ones, only half can be inferred.
@@ -199,8 +220,8 @@ pub struct History {
     /// in the parent's order, and what became of those sounds.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub inherited: Vec<InheritedAllophony>,
-    /// The rule that gave stress back to words whose stressed vowel the laws
-    /// removed, after the last law; absent when no word needed it.
+    /// The rule that stressed the words that had no stress after the last
+    /// law; absent when no word needed it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub restressed_by: Option<StressRule>,
     /// What happened over the branch to the secondary stress and the tone
@@ -262,7 +283,16 @@ pub struct InheritedAllophony {
     pub name: String,
     /// The rule itself: the rules of one law share its name.
     pub rule: Rule,
-    pub split: Split,
+    /// What became of its new sounds; those that fared alike are one split.
+    pub splits: Vec<Split>,
+}
+
+impl InheritedAllophony {
+    /// Whether all its sounds are still allophones.
+    #[must_use]
+    pub fn is_allophonic(&self) -> bool {
+        self.splits.iter().any(Split::is_whole_law)
+    }
 }
 
 /// A law's change of one of the parent's vowels to a new quality, in some
@@ -306,17 +336,17 @@ impl History {
         out
     }
 
-    /// For each law or inherited rule whose new sounds are allophones in
-    /// the daughter, latest first, the map from each new sound back to its source: the order in
+    /// For the new sounds of each law or inherited rule that are allophones
+    /// in the daughter, latest first, the map from each back to its source: the order in
     /// which to apply them to the laws' output to get phonemic forms.
     #[must_use]
     pub fn restore_maps(&self) -> Vec<BTreeMap<Segment, Segment>> {
         self.sound_changes
             .iter()
             .rev()
-            .filter_map(|c| c.split.as_ref())
-            .chain(self.inherited.iter().rev().map(|i| &i.split))
-            .filter(|s| s.outcome == SplitOutcome::Allophonic)
+            .flat_map(|c| &c.splits)
+            .chain(self.inherited.iter().rev().flat_map(|i| &i.splits))
+            .filter(|s| s.is_allophonic())
             .map(Split::restore_map)
             .collect()
     }
@@ -358,6 +388,7 @@ pub(crate) fn stage_word(units: &[StageUnit], base: &Phonotactics) -> Option<Wor
             secondary: false,
             tone: u.tone,
             morph: 0,
+            seam: false,
             origin: None,
             source: u.source,
         })
@@ -398,7 +429,7 @@ mod tests {
             date_bp: 1000,
             trigger: Trigger::Internal,
             affected: (0..).zip([("a.ki", "a.t͡ʃi")]).map(affected).collect(),
-            split: None,
+            splits: Vec::new(),
         };
         let shown = |law: &SoundChange| -> Vec<String> {
             let rules = law.rules_at_work(WORD_EDGES);

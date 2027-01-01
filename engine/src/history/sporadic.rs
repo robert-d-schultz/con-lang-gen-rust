@@ -16,7 +16,7 @@ use super::catalogue::SporadicData;
 use super::form::{Unit, eased, has_hard_cluster};
 use super::state::State;
 use crate::lexicon::LexemeId;
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Segment, is_like_consonant};
 use crate::phonology::word::Word;
 use crate::rng::Stream;
 
@@ -76,10 +76,16 @@ pub struct SporadicChange {
 /// them.
 fn pair(units: &[Unit], fits: impl Fn(Segment, Segment) -> bool) -> Option<(usize, usize)> {
     (0..units.len()).find_map(|i| {
-        let j = (i + 2..units.len()).find(|&j| fits(units[i].seg, units[j].seg))?;
-        let apart = units[i + 1..j].iter().any(|u| u.seg.is_vowel());
-        apart.then_some((i, j))
+        let vowel = (i + 1..units.len()).find(|&v| units[v].seg.is_vowel())?;
+        let j = (vowel + 1..units.len()).find(|&j| fits(units[i].seg, units[j].seg))?;
+        Some((i, j))
     })
+}
+
+/// How often a word has the same consonant twice in a row.
+fn like_pairs(units: &[Unit]) -> usize {
+    let alike = |w: &&[Unit]| is_like_consonant(w[0].seg, w[1].seg);
+    units.windows(2).filter(alike).count()
 }
 
 fn is_liquid(s: Segment) -> bool {
@@ -194,6 +200,7 @@ pub(super) fn run_epoch(
                     let moved = || new.iter().zip(units).filter(|(a, b)| a.seg != b.seg);
                     let free = || moved().all(|(a, _)| sounds.contains(&a.seg));
                     let clean = has_hard_cluster(units) || !has_hard_cluster(&new);
+                    let clean = clean && like_pairs(&new) <= like_pairs(units);
                     new != *units && clean && (**k != SporadicKind::Exchange || free())
                 })
             };
@@ -284,6 +291,9 @@ mod tests {
         assert_eq!(struck(kind(true), "pe.re.ɡri").as_deref(), Some("peleɡri"));
         assert_eq!(struck(kind(true), "ar.bo"), None);
         assert_eq!(struck(kind(true), "ar.ra").as_deref(), None);
+        // The nearest is in the same cluster, but there is another beyond.
+        assert_eq!(struck(kind(false), "ar.tra.ra").as_deref(), Some("artrala"));
+        assert_eq!(struck(kind(false), "artr.ar").as_deref(), Some("artral"));
     }
 
     #[test]
