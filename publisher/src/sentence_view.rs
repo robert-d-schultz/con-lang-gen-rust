@@ -140,10 +140,15 @@ fn shape(lang: &Language, s: &Sentence) -> Vec<(WordClass, Vec<String>)> {
         }
     }
     let morphology = &lang.grammar.morphology;
-    let agreeing = [Category::Gender, Category::VerbGender, Category::Agreement];
+    let agreeing = [
+        Category::Gender,
+        Category::VerbGender,
+        Category::Agreement,
+        Category::ObjectAgreement,
+    ];
     let agreeing: Vec<&str> = (agreeing.into_iter())
         .filter_map(|c| morphology.system(c))
-        .flat_map(|s| s.values.iter().map(|g| g.0.as_str()))
+        .flat_map(|s| s.values.iter().flat_map(|g| g.0.split('.')))
         .collect();
     let mut kinds = Vec::new();
     classes(&s.tree, &mut kinds);

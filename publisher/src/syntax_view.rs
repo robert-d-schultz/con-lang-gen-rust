@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use conlang_engine::grammar::construction::{Construction, Pattern};
-use conlang_engine::grammar::terms::{Alignment, Category, PolarQuestion};
+use conlang_engine::grammar::terms::{Alignment, Category, OF_OBJECT, PolarQuestion};
 use conlang_engine::grammar::{CategorySystem, Exponent, Expression, Grammar, Lever, Placement};
 use conlang_engine::lexicon::catalogue::Gram;
 use conlang_engine::record::Language;
@@ -48,6 +48,7 @@ pub fn facts(lang: &Language) -> BTreeMap<String, String> {
         syntax.insert("differential".to_owned(), "yes".to_owned());
     }
     marking_view(&lang.grammar, &mut syntax);
+    object_view(&lang.grammar, &mut syntax);
     negation_view(lang, &mut syntax);
     syntax
 }
@@ -155,6 +156,61 @@ fn marking_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
     put("polar", polar);
     if let Some(form) = form {
         put("polar_form", &form);
+    }
+}
+
+/// The syntax section's facts on the verb's agreement with its object.
+fn object_view(grammar: &Grammar, syntax: &mut BTreeMap<String, String>) {
+    let category = Category::ObjectAgreement;
+    let m = &grammar.morphology;
+    let Some(system) = m.system(category) else {
+        return;
+    };
+    let mut put = |key: &str, value: &str| syntax.insert(key.to_owned(), value.to_owned());
+    let scope = match grammar.syntax.pattern(Construction::ObjectIndexing) {
+        Some(Pattern::Definite) => "definite",
+        Some(Pattern::Animate) => "animate",
+        _ => "every",
+    };
+    put("object_agreement", scope);
+    let heard = |person: &str| m.is_heard(category, &Gram(format!("{person}{OF_OBJECT}")));
+    put(
+        "object_third",
+        match (heard("3SG"), heard("3PL")) {
+            (true, _) => "marked",
+            (false, true) => "plural",
+            (false, false) => "none",
+        },
+    );
+    let of = |c: Category| {
+        let mut all = m.exponents.iter().filter(|e| e.categories.contains(&c));
+        all.find(|e| e.is_overt() && e.process.is_none())
+    };
+    if let (Some(object), Some(subject)) = (of(category), of(Category::Agreement)) {
+        let suffix = object.placement == Placement::Suffix;
+        put("object_affix", if suffix { "suffix" } else { "prefix" });
+        if object.placement == subject.placement {
+            // Of two suffixes the outer comes second, of two prefixes first.
+            let place = |c: Category| {
+                let mut all = m.exponents.iter();
+                all.position(|e| e.categories.contains(&c))
+            };
+            let outer = (object.rank, place(category)) > (subject.rank, place(Category::Agreement));
+            put(
+                "object_beside",
+                if outer == suffix { "after" } else { "before" },
+            );
+        }
+    }
+    if grammar.syntax.is(Lever::ProDrop)
+        && system
+            .values
+            .iter()
+            .skip(1)
+            .any(|g| m.is_heard(category, g))
+    {
+        let third = m.system(Category::PronounGender).is_some() && heard("3SG");
+        put("object_dropped", if third { "but_gender" } else { "yes" });
     }
 }
 

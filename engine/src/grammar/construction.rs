@@ -43,6 +43,8 @@ pub enum Construction {
     Giving,
     /// How one speaks to somebody with respect.
     Address,
+    /// Which objects the verb agrees with.
+    ObjectIndexing,
 }
 
 /// A way to say one of them.

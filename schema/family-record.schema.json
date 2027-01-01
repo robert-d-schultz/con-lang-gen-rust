@@ -580,6 +580,11 @@
           "description": "How many a plural pronoun means, where the language tells more than\none from many.",
           "type": "string",
           "const": "pronoun_number"
+        },
+        {
+          "description": "Object person-number agreement on the verb.",
+          "type": "string",
+          "const": "object_agreement"
         }
       ]
     },
@@ -1474,6 +1479,11 @@
           "description": "How one speaks to somebody with respect.",
           "type": "string",
           "const": "address"
+        },
+        {
+          "description": "Which objects the verb agrees with.",
+          "type": "string",
+          "const": "object_indexing"
         }
       ]
     },

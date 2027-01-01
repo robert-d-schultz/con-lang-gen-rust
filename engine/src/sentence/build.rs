@@ -12,7 +12,7 @@ use crate::data::Catalogue;
 use crate::grammar::construction::{Construction, Linker, Pattern};
 use crate::grammar::functions::{ArticleRange, ClassifierUse, Reference};
 use crate::grammar::syntax::{Node, Phrase};
-use crate::grammar::terms::{Category, Host, INCLUSIVE, PolarQuestion};
+use crate::grammar::terms::{Category, Host, INCLUSIVE, OF_OBJECT, PolarQuestion};
 use crate::grammar::{self, Lever, Morphology, Niche, Placement, Role};
 use crate::language::Language;
 use crate::lexicon::catalogue::AffixUse;
@@ -126,6 +126,8 @@ pub(super) struct Referent {
     /// Whether 'we' takes in the one spoken to.
     inclusive: bool,
     gender: Option<Gram>,
+    /// Whether they are people or animals.
+    animate: bool,
 }
 
 /// The numbers of a noun, or of what agrees with it, that say how many there
@@ -511,7 +513,54 @@ impl<'a> Speaker<'a> {
             },
             inclusive: np.inclusive,
             gender,
+            animate: match (&np.head, context.modified) {
+                (Head::Gap, Some(x)) => x.animate,
+                _ => self.is_animate(np),
+            },
         }
+    }
+
+    /// Whether a noun phrase names people or animals. Pronouns do, unless
+    /// they stand for a thing, and so does 'who'.
+    fn is_animate(&self, np: &Np) -> bool {
+        let concept = match (&np.head, &np.stands_for) {
+            (Head::Noun(t), _) | (Head::Pronoun(_), Some(t)) => t.concept(self.choice),
+            (Head::Question(t), _) => return t.concept(self.choice) != Some("what"),
+            _ => return true,
+        };
+        let concept = concept.unwrap_or_default();
+        self.is_among(concept, "human") || self.is_among(concept, "animal")
+    }
+
+    /// Whether an object is one of those that a pattern takes in.
+    fn takes_in(pattern: Option<Pattern>, np: &Np, animate: bool) -> bool {
+        match pattern {
+            // 'What' asks for a thing not yet known, 'who' for a person.
+            Some(Pattern::Definite) => match np.head {
+                Head::Question(_) => animate,
+                _ => !np.indefinite,
+            },
+            Some(Pattern::Animate) => animate,
+            _ => true,
+        }
+    }
+
+    /// What the verb says of its object: whom it is, if it is one of those
+    /// that the verb agrees with. Where the recipient is as bare as the
+    /// thing given, it is the one (Dryer 1986).
+    fn object_values(&self, c: &Clause, context: Context<'_>) -> Vec<String> {
+        let mut obliques = c.obliques.iter();
+        let recipient = obliques.find(|o| o.role == ObliqueRole::SecondObject);
+        let Some(np) = recipient.map(|o| &o.np).or(c.object.as_ref()) else {
+            return Vec::new();
+        };
+        let who = self.referent(np, context);
+        let pattern = (self.lang.grammar.syntax).pattern(Construction::ObjectIndexing);
+        if !Self::takes_in(pattern, np, who.animate) {
+            return Vec::new();
+        }
+        let all = who.values().into_iter();
+        all.map(|v| format!("{v}{OF_OBJECT}")).collect()
     }
 
     /// The gender of a noun phrase, by its noun. A pronoun has that of the
@@ -896,26 +945,13 @@ impl<'a> Speaker<'a> {
     /// The cases of an object, by which of them the language marks.
     fn object_cases(&self, np: &Np) -> &'static [&'static str] {
         let pattern = (self.lang.grammar.syntax).pattern(Construction::ObjectMarking);
-        let t = match &np.head {
-            Head::Noun(t) => t,
-            // 'What' asks for a thing not yet known, 'who' for a person.
-            Head::Question(t)
-                if matches!(pattern, Some(Pattern::Definite | Pattern::Animate))
-                    && t.concept(self.choice) == Some("what") =>
-            {
-                return &[];
-            }
-            _ => return Self::OBJECT,
-        };
-        let marked = match pattern {
-            Some(Pattern::Definite) => !np.indefinite,
-            Some(Pattern::Animate) => {
-                let concept = t.concept(self.choice).unwrap_or_default();
-                self.is_among(concept, "human") || self.is_among(concept, "animal")
-            }
-            _ => true,
-        };
-        if marked { Self::OBJECT } else { &[] }
+        // A pronoun has its case whatever it stands for.
+        let pronoun = matches!(np.head, Head::Pronoun(_));
+        if pronoun || Self::takes_in(pattern, np, self.is_animate(np)) {
+            Self::OBJECT
+        } else {
+            &[]
+        }
     }
 
     /// A clause with the word that introduces it, if there is one, before
@@ -986,7 +1022,12 @@ impl<'a> Speaker<'a> {
     }
 
     /// The verb with its particles and negator.
-    fn verb(&self, c: &Clause, niches: &[Niche], subject: &Referent) -> Option<Draft> {
+    fn verb(
+        &self,
+        c: &Clause,
+        niches: &[Niche],
+        (subject, object): (&Referent, &[String]),
+    ) -> Option<Draft> {
         let concept = c.verb.concept(self.choice)?;
         let (lexeme, gloss) = self.lexeme(concept)?;
         let caused = if c.caused {
@@ -1001,7 +1042,7 @@ impl<'a> Speaker<'a> {
         };
         let lexeme = caused.as_ref().unwrap_or(lexeme);
         let form = |negative: bool| {
-            let spec = self.verb_spec(c, subject, negative);
+            let spec = self.verb_spec(c, (subject, object), negative);
             self.inflect(
                 (lexeme, &gloss),
                 c.auxiliary.is_some(),
@@ -1050,7 +1091,13 @@ impl<'a> Speaker<'a> {
         })
     }
 
-    fn verb_spec(&self, c: &Clause, subject: &Referent, negative: bool) -> Vec<(Category, Gram)> {
+    fn verb_spec(
+        &self,
+        c: &Clause,
+        (subject, object): (&Referent, &[String]),
+        negative: bool,
+    ) -> Vec<(Category, Gram)> {
+        let object: Vec<&str> = object.iter().map(String::as_str).collect();
         let agreement = subject.values();
         let agreement: Vec<&str> = agreement.iter().map(String::as_str).collect();
         let gender: Vec<&str> = subject.gender.iter().map(|g| g.0.as_str()).collect();
@@ -1083,6 +1130,7 @@ impl<'a> Speaker<'a> {
                     },
                     Category::Evidentiality if self.reported => &["REP"],
                     Category::Agreement => &agreement,
+                    Category::ObjectAgreement => &object,
                     Category::VerbGender => &gender[..],
                     Category::Modality => &modal[..],
                     Category::Mood if c.wished => &["SBJV", "IRR", "OPT"],
@@ -1226,16 +1274,19 @@ impl<'a> Speaker<'a> {
             }
             _ => self.noun_phrase(&c.subject, subject_cases)?,
         };
+        let indexed = self.object_values(c, context);
         let mut parts = Parts {
             subject,
-            verb: self.verb(c, &here, &who)?,
+            verb: self.verb(c, &here, (&who, &indexed))?,
             object: None,
             bare_recipient: None,
             adjuncts: Vec::new(),
             moved: Vec::new(),
         };
         if let Some(np) = &c.object {
-            parts.object = Some(self.noun_phrase(np, self.object_cases(np))?);
+            if !self.is_said_by_verb(c, np, &indexed) {
+                parts.object = Some(self.noun_phrase(np, self.object_cases(np))?);
+            }
         } else if let Some(np) = &c.noun {
             parts.object = Some(self.noun_phrase(np, &[])?);
         } else if let Some(t) = &c.adjective {
@@ -1300,6 +1351,29 @@ impl<'a> Speaker<'a> {
             out = self.polar(out, &here);
         }
         Some(out)
+    }
+
+    /// Whether an object is a pronoun that is left out, since the verb says as
+    /// much as it does.
+    fn is_said_by_verb(&self, c: &Clause, np: &Np, indexed: &[String]) -> bool {
+        let telling = np.inclusive || np.polite || np.number.is_some() || np.and.is_some();
+        // The verb does not tell the gender that the pronoun does.
+        let gender = self.morphology().system(Category::PronounGender).is_some();
+        let plain = match np.head {
+            Head::Pronoun(p) => !telling && !(gender && p == Person::Sg3),
+            _ => false,
+        };
+        let wanted: Vec<&str> = indexed.iter().map(String::as_str).collect();
+        let category = Category::ObjectAgreement;
+        // A second object is the one that the verb agrees with.
+        let bare = |o: &Oblique| o.role == ObliqueRole::SecondObject;
+        plain
+            && c.focus != Some(FocusPart::Object)
+            && !c.obliques.iter().any(bare)
+            && self.set(Lever::ProDrop, &[])
+            && self.value(category, &wanted).is_some_and(|g| {
+                wanted.contains(&g.0.as_str()) && self.morphology().is_heard(category, &g)
+            })
     }
 
     /// Whether the subject of a clause is one that acts on something. An

@@ -6,13 +6,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::AddAssign;
 
-use conlang_engine::grammar::construction::Linker;
+use conlang_engine::grammar::construction::{Construction, Linker};
 use conlang_engine::grammar::functions::ModalRange;
 use conlang_engine::grammar::terms::{Category, Host, INCLUSIVE};
 use conlang_engine::grammar::{Lever, Process};
 use conlang_engine::history::{
     ChangeKind, FormationChange, GrammarEvent, History, ProsodyChange, Successor, possible_laws,
 };
+use conlang_engine::lexicon::catalogue::Gram;
 use conlang_engine::phonology::segment::{Backness, Height, Manner, Phonation, Place, is_geminate};
 use conlang_engine::record::Language;
 use conlang_engine::writing::{Change, NumberSystem};
@@ -180,6 +181,16 @@ fn measure_universals(l: &Language, mut add: impl FnMut(&str, String)) {
             yes(dual(Category::Agreement)),
         );
     }
+    if has(Category::Agreement) {
+        let objects = has(Category::ObjectAgreement);
+        add("agreeing verb agrees with the object (102A)", yes(objects));
+    }
+    if has(Category::ObjectAgreement) {
+        let which = l.grammar.syntax.pattern(Construction::ObjectIndexing);
+        add("objects that the verb marks", format!("{which:?}"));
+        let heard = |v: &str| m.is_heard(Category::ObjectAgreement, &Gram(v.to_owned()));
+        add("third person object is marked", yes(heard("3SG.OBJ")));
+    }
     let inclusive = l.lexicon.for_concept(INCLUSIVE).is_some();
     let agrees = if has(Category::Agreement) {
         "with"
@@ -301,6 +312,13 @@ fn inflection_events(h: &History) -> BTreeSet<&'static str> {
             category: Category::PronounNumber,
             ..
         } => Some("number of pronouns arose"),
+        GrammarEvent::CategoryLost {
+            category: Category::ObjectAgreement,
+        } => Some("object agreement lost"),
+        GrammarEvent::Grammaticalized {
+            category: Category::ObjectAgreement,
+            ..
+        } => Some("object agreement arose"),
         GrammarEvent::PronounsShowGender { .. } => Some("gender of pronouns arose"),
         GrammarEvent::InclusiveArose { .. } => Some("inclusive 'we' arose"),
         GrammarEvent::InclusiveLost { .. } => Some("inclusive 'we' lost"),

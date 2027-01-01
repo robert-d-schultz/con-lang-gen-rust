@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use conlang_engine::grammar::Lever;
 use conlang_engine::grammar::construction::{Construction, Pattern};
 use conlang_engine::grammar::terms::{Category, INCLUSIVE};
 use conlang_engine::history::{History, replay};
@@ -1702,6 +1703,53 @@ fn pronouns_go_with_nouns_and_verbs() {
         }
     }
     let seen = [genders, duals, inclusive, polite];
+    assert!(seen.iter().all(|n| *n > 10), "{seen:?}");
+}
+
+/// A verb marks the objects that the language's pattern takes in, and no
+/// others, and the pronoun goes where nouns and pronouns may be left out.
+#[test]
+fn verbs_mark_the_objects_that_they_agree_with() {
+    let category = Category::ObjectAgreement;
+    let (mut persons, mut dropped, mut some) = (0, 0, 0);
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let l = &node.language;
+            let m = &l.grammar.morphology;
+            let heard = |g: &str| m.is_heard(category, &Gram(g.to_owned()));
+            for s in &l.sentences.examples {
+                let at = format!("seed {seed} {} {}", node.id, s.id);
+                let mut all = Vec::new();
+                classes(&s.tree, &mut all);
+                let marks: Vec<bool> = (all.iter().zip(&s.words))
+                    .filter(|(c, _)| **c == WordClass::Verb)
+                    .map(|(_, w)| has_gloss(std::slice::from_ref(w), "OBJ"))
+                    .collect();
+                if m.system(category).is_none() {
+                    assert!(!marks.contains(&true), "{at}");
+                    continue;
+                }
+                match s.id.as_str() {
+                    "intransitive" => assert!(!marks.contains(&true), "{at}"),
+                    "object_person" if heard("2SG.OBJ") => {
+                        assert!(marks.contains(&true), "{at}");
+                        let you = l.lexicon.for_concept("you_sg").map(|l| l.id);
+                        let said = s.words.iter().any(|w| you.is_some() && w.lexeme == you);
+                        let may_drop = l.grammar.syntax.is(Lever::ProDrop);
+                        assert_eq!(said, !may_drop, "{at}");
+                        persons += 1;
+                        dropped += u32::from(!said);
+                    }
+                    "object_definite" | "object_animate" => {
+                        assert_eq!(marks.first(), Some(&false), "{at}");
+                        some += u32::from(marks.last() == Some(&true));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    let seen = [persons, dropped, some];
     assert!(seen.iter().all(|n| *n > 10), "{seen:?}");
 }
 

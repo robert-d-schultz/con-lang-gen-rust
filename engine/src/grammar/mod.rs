@@ -31,7 +31,9 @@ pub use inflection::{
 };
 use inflection::{draw_classes, draw_gender, draw_reduplication};
 pub use syntax::{Lever, Niche, Rival, Role, Setting, Syntax};
-use terms::{Alignment, BasicOrder, Category, Host, INCLUSIVE, MorphType, Person, PolarQuestion};
+use terms::{
+    Alignment, BasicOrder, Category, Host, INCLUSIVE, MorphType, OF_OBJECT, Person, PolarQuestion,
+};
 
 /// How a category is expressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -322,26 +324,7 @@ fn categories(
     syntax: &Syntax,
     rng: &mut Stream,
 ) -> Vec<CategorySystem> {
-    let draw = |c: &catalogue::CategoryData, rng: &mut Stream| {
-        let systems: Vec<_> = c
-            .systems
-            .iter()
-            .filter(|s| s.alignment.is_none_or(|a| a == syntax.alignment))
-            .collect();
-        let system = rng.choose_weighted(&systems, |s| s.weight)?;
-        let expression = match kind {
-            MorphType::Isolating if particle_category(c.name) => Expression::Particle,
-            MorphType::Isolating => return None,
-            _ => Expression::Affix,
-        };
-        Some(CategorySystem {
-            category: c.name,
-            host: c.pos,
-            values: system.values.clone(),
-            expression,
-            rank: c.rank,
-        })
-    };
+    let draw = |c: &catalogue::CategoryData, rng: &mut Stream| system_of(c, kind, syntax, rng);
     let ov = syntax.order().is_ov();
     let mut out = Vec::new();
     for c in data {
@@ -363,6 +346,33 @@ fn categories(
         }
     }
     out
+}
+
+/// Draws the values of a category that a language has.
+fn system_of(
+    c: &catalogue::CategoryData,
+    kind: MorphType,
+    syntax: &Syntax,
+    rng: &mut Stream,
+) -> Option<CategorySystem> {
+    let systems: Vec<_> = c
+        .systems
+        .iter()
+        .filter(|s| s.alignment.is_none_or(|a| a == syntax.alignment))
+        .collect();
+    let system = rng.choose_weighted(&systems, |s| s.weight)?;
+    let expression = match kind {
+        MorphType::Isolating if particle_category(c.name) => Expression::Particle,
+        MorphType::Isolating => return None,
+        _ => Expression::Affix,
+    };
+    Some(CategorySystem {
+        category: c.name,
+        host: c.pos,
+        values: system.values.clone(),
+        expression,
+        rank: c.rank,
+    })
 }
 
 /// The morphological type the chosen categories actually show. A language
@@ -1398,6 +1408,36 @@ fn agree_with_pronouns(
     agreement.values = values;
 }
 
+/// Lets the verb tell the persons of the object that it tells of the subject,
+/// but for a third person that goes unmarked, and puts the marks beside those
+/// of the subject, before or after them.
+fn agree_with_objects(
+    data: &GrammarData,
+    morph: &Morphology,
+    (new, side): (&mut CategorySystem, Placement),
+    rng: &mut Stream,
+) {
+    let Some(subject) = morph.system(Category::Agreement) else {
+        return;
+    };
+    let marked = |g: &Gram| new.values.contains(&Gram(format!("{g}{OF_OBJECT}")));
+    let number = |g: &Gram| if g.0 == "3SG" { "3SG" } else { "3PL" };
+    let told = subject
+        .values
+        .iter()
+        .filter(|g| !g.0.starts_with('3') || marked(&Gram(number(g).to_owned())));
+    let told: Vec<Gram> = told.map(|g| Gram(format!("{g}{OF_OBJECT}"))).collect();
+    new.values.truncate(1);
+    new.values.extend(told);
+    let mut own = morph.exponents.iter();
+    let of_subject = own.find(|e| e.categories.contains(&Category::Agreement));
+    let rank = of_subject.map_or(subject.rank, |e| e.rank);
+    // Of two suffixes the outer comes second, and of two prefixes first.
+    let first = rng.chance(data.pronouns.subject_before_object);
+    let outer = first == (side == Placement::Suffix);
+    new.rank = if outer { rank } else { rank.saturating_sub(1) };
+}
+
 /// Gives plural pronouns their numbers, marked as nouns mark them.
 fn number_pronouns(
     data: &GrammarData,
@@ -1548,9 +1588,32 @@ fn inflect_further(
         }
     }
 
+    // Those that rest on something come after it, each on its own.
+    let all = data.inflections.iter().cloned();
+    let (free, resting): (Vec<_>, Vec<_>) = all.partition(|c| c.name.rests_on().is_empty());
     let mut rng = stream("grammar/inflection");
-    for new in categories(&data.inflections, morph.kind, syntax, &mut rng) {
+    for new in categories(&free, morph.kind, syntax, &mut rng) {
         let side = affix_side(data, (morph.suffixing, syntax), new.category, stream);
+        simple_exponents(data, morph, (&new, side), maker, &mut rng);
+        morph.categories.push(new);
+    }
+    for c in &resting {
+        let bases = c.name.rests_on();
+        if !bases.iter().any(|b| morph.system(*b).is_some()) {
+            continue;
+        }
+        let mut rng = stream(&format!("grammar/inflection/{:?}", c.name));
+        let ov = syntax.order().is_ov();
+        if !rng.chance(c.p.given(ov)) {
+            continue;
+        }
+        let Some(mut new) = system_of(c, morph.kind, syntax, &mut rng) else {
+            continue;
+        };
+        let side = affix_side(data, (morph.suffixing, syntax), new.category, stream);
+        if new.category == Category::ObjectAgreement {
+            agree_with_objects(data, morph, (&mut new, side), &mut rng);
+        }
         simple_exponents(data, morph, (&new, side), maker, &mut rng);
         morph.categories.push(new);
     }

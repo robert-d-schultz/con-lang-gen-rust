@@ -209,6 +209,25 @@ systems = [
     { values = ["FIN", "PTCP"], weight = 3 },
 ]
 
+# The verb's agreement with its object, in languages where it agrees with the
+# subject: WALS 102A has both in 193 and the subject alone in 73. The values
+# after the first are those of the subject's agreement, each with `.OBJ`; a
+# system without the third person leaves it unmarked. WALS 103A, among the
+# languages with both: no third person without a mark in 121 and only some in
+# 13, none marked in the singular in 30 and none at all in 29, though it does
+# not say whether of the subject or the object. The rank is set beside that of
+# the subject's agreement.
+[[inflections]]
+name = "object_agreement"
+pos = "verb"
+p = 0.73
+rank = 5
+systems = [
+    { values = ["INTR", "3SG.OBJ", "1SG.OBJ", "2SG.OBJ", "1PL.OBJ", "2PL.OBJ", "3PL.OBJ"], weight = 134 },
+    { values = ["INTR", "1SG.OBJ", "2SG.OBJ", "1PL.OBJ", "2PL.OBJ", "3PL.OBJ"], weight = 30 },
+    { values = ["INTR", "1SG.OBJ", "2SG.OBJ", "1PL.OBJ", "2PL.OBJ"], weight = 29 },
+]
+
 # Meanings that go together, as genders and classifiers sort nouns. A noun is
 # in a group if its concept or its concept's field is listed.
 [groups]
@@ -235,6 +254,8 @@ idea = { fields = ["perception and thought", "sickness and healing", "life and d
 # nearly always in the third person. How often pronouns have a dual that nouns
 # lack is a guess.
 [pronouns]
+# WALS 104A: the subject's mark first in 96 languages, the object's in 57.
+subject_before_object = 0.63
 inclusive = 0.315
 inclusive_on_verb = 0.92
 gender = 0.8
@@ -593,6 +614,20 @@ patterns = [
     { pattern = "title", weight = 7, becomes = ["plain_you"] },
 ]
 
+# Which objects the verb agrees with. That many languages keep the marks to
+# objects that are definite, or people and animals, as Swahili and Hungarian
+# do, is known (Givon 1976; Siewierska 2004); the shares are guesses. Persons
+# are always definite and animate, so it makes a difference only where the
+# third person has a mark.
+[[constructions]]
+name = "object_indexing"
+per_millennium = 0.2
+patterns = [
+    { pattern = "every", weight = 6, needs = ["object_agreement", "1SG.OBJ"], becomes = ["definite", "animate"] },
+    { pattern = "definite", weight = 3, needs = ["object_agreement", "3PL.OBJ"], becomes = ["every"] },
+    { pattern = "animate", weight = 2, needs = ["object_agreement", "3PL.OBJ"], becomes = ["every"] },
+]
+
 # WALS 55A: numeral classifiers in 140 languages of 400, hardly ever beside
 # gender. The words are those they are known to come from (Aikhenvald 2000).
 # The kinds stand in tiers: a language that sorts things by shape also sorts
@@ -717,6 +752,8 @@ DECL = "declarative"
 REL = "relativizer"
 COMP = "complementizer"
 UNPOSS = "without a possessor"
+OBJ = "agreement with the object"
+INTR = "without agreement with an object"
 POSS = "possessor"
 ACT = "active"
 PASS = "passive"

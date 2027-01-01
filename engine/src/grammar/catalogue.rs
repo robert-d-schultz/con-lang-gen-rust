@@ -434,6 +434,9 @@ pub struct GenderData {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PronounData {
+    /// The chance that the verb marks the person of its subject before that
+    /// of its object, where both are on the same side.
+    pub subject_before_object: Probability,
     /// The chance of a 'we' that takes in the one spoken to beside another.
     pub inclusive: Probability,
     /// The chance that a verb that agrees then tells the two apart.

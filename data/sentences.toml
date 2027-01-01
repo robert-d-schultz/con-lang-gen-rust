@@ -206,6 +206,35 @@ choices = [
 ]
 
 [[examples]]
+id = "object_person"
+category = "object_agreement"
+english = "The {a} {v:past} you."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { pronoun = "2sg" } }
+choices = [
+    { a = ["king", "guest", "neighbour", "child", "stranger"], v = ["see", "hear", "call", "follow", "know", "help", "find", "forget", "fear"] },
+]
+
+[[examples]]
+id = "object_definite"
+patterns = ["object_indexing", ["definite"]]
+english = "The {a} {v:past} {p:pl} and {w:past} the {q:pl}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", plural = true, indefinite = true }, and = { subject = { pronoun = "3sg", same = true }, verb = "$w", object = { noun = "$q", plural = true } } }
+choices = [
+    { a = ["hunter", "warrior", "chief", "king"], v = ["see", "hear", "find"], w = ["kill", "follow"], p = ["wolf", "fox"], q = ["bear", "deer"] },
+    { a = ["trader", "farmer", "herder"], v = ["buy", "see"], w = ["sell", "forget"], p = ["horse", "goat"], q = ["sheep", "cow"] },
+]
+
+[[examples]]
+id = "object_animate"
+patterns = ["object_indexing", ["animate"]]
+english = "The {a} {v:past} the {p:pl} and {w:past} the {q:pl}."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p", plural = true }, and = { subject = { pronoun = "3sg", same = true }, verb = "$w", object = { noun = "$q", plural = true } } }
+choices = [
+    { a = ["hunter", "warrior", "smith", "king"], v = ["see", "find", "break"], w = ["follow", "call"], p = ["house", "boat"], q = ["child", "stranger"] },
+    { a = ["trader", "farmer", "guest"], v = ["buy", "see"], w = ["follow", "forget"], p = ["knife", "pot"], q = ["horse", "neighbour"] },
+]
+
+[[examples]]
 id = "topic"
 niche = "topic"
 english = "As for the {p}, the {a} {v:past} it."

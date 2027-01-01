@@ -22,6 +22,7 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::CountedNoun => "a counted noun",
         Construction::Giving => "the recipient of a gift",
         Construction::Address => "respect for the one spoken to",
+        Construction::ObjectIndexing => "the object",
     }
 }
 
@@ -49,6 +50,11 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::Coordination) => "by clauses joined with `and'",
         (_, Pattern::Converb) => "with participles for all verbs but the last",
         (_, Pattern::Serial) => "by verbs in series, with nothing to join them",
+        (Construction::ObjectIndexing, Pattern::Every) => "on the verb throughout",
+        (Construction::ObjectIndexing, Pattern::Definite) => "on the verb only if it is definite",
+        (Construction::ObjectIndexing, Pattern::Animate) => {
+            "on the verb only if it is a person or an animal"
+        }
         (_, Pattern::Every) => "by the accusative throughout",
         (_, Pattern::Definite) => "by the accusative only if it is definite",
         (_, Pattern::Animate) => "by the accusative only if it is a person or an animal",

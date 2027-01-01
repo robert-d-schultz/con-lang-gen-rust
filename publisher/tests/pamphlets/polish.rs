@@ -253,7 +253,7 @@ fn an_opposite_is_refused() {
                 for (from, to) in [(a, b), (b, a)] {
                     let turned = p.text.replacen(&format!(" {from} "), &format!(" {to} "), 1);
                     // Where both are there, no list of words can tell.
-                    if turned == p.text || p.text.contains(to) {
+                    if turned == p.text || p.text.to_lowercase().contains(to) {
                         continue;
                     }
                     tried += 1;

@@ -74,5 +74,6 @@ Finished on 24 December 2026.
 | 34 | The conquest that a contact with rulers led to; pairs of letters and marks that a script gave up; when a word was first spelled, if later than the others |
 | 35 | The construction `giving` and its three patterns |
 | 36 | Gender and number of pronouns, the person of a pronoun's sample paradigm, the construction `address`, and the events of the inclusive *we* |
+| 37 | The category `object_agreement` and the construction `object_indexing` |
 
 Number 14 was skipped.

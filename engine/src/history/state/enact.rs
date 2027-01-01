@@ -208,13 +208,15 @@ impl State<'_> {
     fn lose_inclusive(&mut self, lexeme: LexemeId) {
         self.paradigms.retain(|p| p.lexeme != lexeme);
         self.suppletive.retain(|(s, _)| s.lexeme != lexeme);
-        let agreement = self.system(Category::Agreement);
-        let values = agreement.map(|s| s.values.clone()).unwrap_or_default();
-        for exclusive in &values {
-            if let Some(both) = exclusive.0.strip_suffix(".EXCL") {
-                let inclusive = Gram(format!("{both}.INCL"));
-                let both = Gram(both.to_owned());
-                self.merge_values(Category::Agreement, exclusive, &inclusive, &both);
+        for category in [Category::Agreement, Category::ObjectAgreement] {
+            let agreement = self.system(category);
+            let values = agreement.map(|s| s.values.clone()).unwrap_or_default();
+            for exclusive in &values {
+                if exclusive.0.contains(".EXCL") {
+                    let inclusive = Gram(exclusive.0.replace(".EXCL", ".INCL"));
+                    let both = Gram(exclusive.0.replace(".EXCL", ""));
+                    self.merge_values(category, exclusive, &inclusive, &both);
+                }
             }
         }
         self.refresh();
@@ -222,13 +224,16 @@ impl State<'_> {
 
     /// The plural takes over a number of the verb's agreement.
     fn lose_agreement(&mut self, number: &Gram) {
-        let agreement = self.system(Category::Agreement);
-        let values = agreement.map(|s| s.values.clone()).unwrap_or_default();
-        for value in &values {
-            let (person, rest) = value.0.split_at(1);
-            if rest.split('.').next() == Some(number.0.as_str()) {
-                let plural = Gram(format!("{person}{}", rest.replacen(&number.0, "PL", 1)));
-                self.merge_values(Category::Agreement, &plural, value, &plural);
+        for category in [Category::Agreement, Category::ObjectAgreement] {
+            let agreement = self.system(category);
+            let values = agreement.map(|s| s.values.clone()).unwrap_or_default();
+            // The first says that there is no object to mark.
+            for value in values.iter().filter(|g| g.0.starts_with(['1', '2', '3'])) {
+                let (person, rest) = value.0.split_at(1);
+                if rest.split('.').next() == Some(number.0.as_str()) {
+                    let plural = Gram(format!("{person}{}", rest.replacen(&number.0, "PL", 1)));
+                    self.merge_values(category, &plural, value, &plural);
+                }
             }
         }
     }
