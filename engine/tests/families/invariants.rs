@@ -488,6 +488,88 @@ fn syntax_and_morphology_agree_on_negation() {
     }
 }
 
+/// Where negation has two parts, one stands on each side of the verb, and the
+/// word that negates is the one the grammar names.
+#[test]
+fn two_negators_stand_around_the_verb() {
+    use conlang_engine::grammar::Lever;
+    use conlang_engine::grammar::terms::Category;
+    let mut seen = 0;
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let syntax = &lang.grammar.syntax;
+            let Some(second) = &syntax.second_negator else {
+                continue;
+            };
+            let at = format!("seed {seed} {}", node.id);
+            let id = |c: &str| lang.lexicon.for_concept(c).map(|l| l.id);
+            let mut all = lang.sentences.examples.iter();
+            let s = all.find(|s| s.id == "negation").expect("always there");
+            let verb = slot(lang, s, "v");
+            let place = |c: &str| {
+                let is = |w: &Token| {
+                    w.lexeme.is_some() && w.lexeme == id(c) && w.morphs[0].gloss == "NEG"
+                };
+                s.words.iter().position(is)
+            };
+            let after = place(&second.0).expect("the second negator") > verb;
+            assert_eq!(after, syntax.is(Lever::NegationBeforeVerb), "{at}");
+            if lang.grammar.morphology.system(Category::Negation).is_none() {
+                let first = syntax.negator.as_ref().map_or("not", |c| &c.0);
+                let first = place(first).expect("the first negator") > verb;
+                assert_ne!(first, after, "{at}");
+            }
+            seen += 1;
+        }
+    }
+    assert!(seen > 0, "no language negates twice");
+}
+
+/// A marker that goes over to another value leaves the old one, and the new
+/// one is there with it at least until the grammar changes again.
+#[test]
+fn a_marker_takes_its_form_to_its_new_value() {
+    use conlang_engine::history::GrammarEvent;
+    let mut kinds = BTreeSet::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let Some(h) = &node.history else { continue };
+            let Some((last, before)) = h.grammar_changes.split_last() else {
+                continue;
+            };
+            for c in before.iter().chain([last]) {
+                if let GrammarEvent::ValueShifted { from, to, .. } = &c.event {
+                    kinds.insert((from.0.clone(), to.0.clone()));
+                }
+            }
+            let GrammarEvent::ValueShifted {
+                category,
+                from,
+                into,
+                to,
+                unmarked,
+                dropped,
+            } = &last.event
+            else {
+                continue;
+            };
+            let at = format!("seed {seed} {}: {from} > {to}", node.id);
+            let morphology = &node.language.grammar.morphology;
+            assert!(!morphology.has(*category, from), "{at}");
+            let system = morphology.system(*into).expect("the new category");
+            assert!(system.values[1..].contains(to), "{at}");
+            let given_up = dropped.as_ref().is_some_and(|g| system.values.contains(g));
+            assert!(!given_up, "{at}");
+            if let Some(name) = unmarked {
+                assert_eq!(system.values.first(), Some(name), "{at}");
+            }
+        }
+    }
+    let past = kinds.contains(&("PFV".to_owned(), "PST".to_owned()));
+    assert!(past, "no perfective became a past: {kinds:?}");
+}
+
 /// What the grammar says it marks, it has forms for: question particles
 /// and affixes, alignment, a negative particle that is the word for 'not',
 /// and both pronouns where verbs tell two kinds of 'we' apart.
@@ -1615,9 +1697,12 @@ fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
     });
     let concept = &choice.expect("a choice")[x];
     let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
-    let mut words = s.words.iter();
-    let found = words.position(|w| lexeme.is_some() && w.lexeme == lexeme);
-    found.expect("the slot's word is said")
+    let all = (0..s.words.len()).filter(|i| lexeme.is_some() && s.words[*i].lexeme == lexeme);
+    let all: Vec<usize> = all.collect();
+    // The same word may stand there as a classifier too.
+    let means = |i: &&usize| s.words[**i].morphs.iter().any(|m| !m.grammatical);
+    let found = all.iter().find(means).or(all.first());
+    *found.expect("the slot's word is said")
 }
 
 /// Whether some grammatical gloss of these words has a value.

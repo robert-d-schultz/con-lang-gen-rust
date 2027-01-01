@@ -75,6 +75,9 @@ fn event_name(e: &GrammarEvent) -> String {
         GrammarEvent::ClassifierUseGained { usage } => format!("classifier used: {usage:?}"),
         GrammarEvent::ClassifierUseLost { usage } => format!("classifier not used: {usage:?}"),
         GrammarEvent::RangeChanged { category, .. } => format!("range changed: {category:?}"),
+        GrammarEvent::ValueShifted { from, to, .. } => format!("value shifted: {from} > {to}"),
+        GrammarEvent::NegationDoubled { .. } => "negation doubled".into(),
+        GrammarEvent::NegatorDropped => "older negator dropped".into(),
         GrammarEvent::AuxiliaryArose { .. } => "auxiliary arose".into(),
         GrammarEvent::AuxiliaryLost { .. } => "auxiliary lost".into(),
     }

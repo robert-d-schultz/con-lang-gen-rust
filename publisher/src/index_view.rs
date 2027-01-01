@@ -155,7 +155,12 @@ const fn event_term(e: &GrammarEvent) -> Option<&'static str> {
     match e {
         GrammarEvent::ValuesMerged { .. } => Some("merger of grammatical values"),
         GrammarEvent::Levelled { .. } => Some("levelling, analogical"),
-        GrammarEvent::Grammaticalized { .. } => Some("grammaticalization"),
+        GrammarEvent::Grammaticalized { .. } | GrammarEvent::ValueShifted { .. } => {
+            Some("grammaticalization")
+        }
+        GrammarEvent::NegationDoubled { .. } | GrammarEvent::NegatorDropped => {
+            Some("negation, renewal of")
+        }
         GrammarEvent::RivalWon { .. } => Some("word order, change of"),
         GrammarEvent::StemChanged { .. } => Some("stem change"),
         GrammarEvent::ClassifierArose { .. }

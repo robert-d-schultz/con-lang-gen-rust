@@ -236,6 +236,8 @@ impl TryFrom<RawNp> for Np {
 pub enum Time {
     #[default]
     Past,
+    /// A moment ago.
+    Recent,
     /// Long ago, as in a tale.
     Remote,
     Present,

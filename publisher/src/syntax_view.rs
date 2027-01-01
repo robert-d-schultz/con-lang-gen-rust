@@ -47,6 +47,10 @@ pub fn facts(lang: &Language) -> BTreeMap<String, String> {
     if matches!(objects, Some(Pattern::Definite | Pattern::Animate)) {
         syntax.insert("differential".to_owned(), "yes".to_owned());
     }
+    let tense = lang.grammar.morphology.system(Category::Tense);
+    if tense.is_some_and(|s| s.values.iter().any(|g| g.0 == "REC")) {
+        syntax.insert("recent".to_owned(), "yes".to_owned());
+    }
     marking_view(&lang.grammar, &mut syntax);
     negation_view(lang, &mut syntax);
     syntax
@@ -191,9 +195,22 @@ fn negation_view(lang: &Language, syntax: &mut BTreeMap<String, String>) {
         (false, false) => "after",
     };
     syntax.insert("negation".to_owned(), place.to_owned());
-    let word = lang.lexicon.for_concept("not").map(|l| l.form.to_string());
+    let form = |c: &str| lang.lexicon.for_concept(c).map(|l| l.form.to_string());
+    let negator = grammar.syntax.negator.as_ref();
+    let word = form(negator.map_or("not", |c| &c.0));
     let particle = exponent(grammar, Category::Negation, "NEG").map(|e| e.form.to_string());
     if !affixal && let Some(form) = particle.or(word) {
         syntax.insert("negator".to_owned(), form);
+        if let Some(concept) = negator {
+            syntax.insert("negator_gloss".to_owned(), concept.0.clone());
+        }
+    }
+    if let Some(second) = &grammar.syntax.second_negator
+        && let Some(form) = form(&second.0)
+    {
+        let side = if before { "after" } else { "before" };
+        syntax.insert("second_negator".to_owned(), form);
+        syntax.insert("second_gloss".to_owned(), second.0.clone());
+        syntax.insert("second_side".to_owned(), side.to_owned());
     }
 }

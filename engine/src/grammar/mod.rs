@@ -782,6 +782,10 @@ pub fn draw_constructions(
     let has = |c: Category, g: &Gram| morphology.has(c, g);
     let patterns = construction::draw_constructions(&data.constructions, &has, stream);
     grammar.syntax.constructions = patterns;
+    let mut rng = stream("grammar/negation");
+    if rng.chance(data.syntax.double_negation) {
+        grammar.syntax.second_negator = pick_ref(&mut rng, &data.syntax.second_negators);
+    }
     if morphology.gender.is_none() {
         let mut rng = stream("grammar/classifiers");
         let classifiers = construction::draw_classifiers(&data.classifiers, &mut rng);

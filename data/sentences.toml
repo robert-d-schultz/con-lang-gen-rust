@@ -11,7 +11,7 @@
 #   obliques           { role, np } with role = place, goal, instrument or
 #                      recipient, and `word`, the adposition to use where no
 #                      case marks the role
-#   tense              past (the default), remote, present, future
+#   tense              past (the default), recent, remote, present, future
 #   aspect             completed (the default), ongoing, habitual
 #   negative, question ("polar"), topic (the object is what it is about)
 #   and, because, if, when, purpose   a further clause
@@ -156,6 +156,17 @@ choices = [
     { a = ["man", "brother", "neighbour"], v = ["carry", "split"], p = ["wood", "branch"] },
     { a = ["sister", "friend"], v = ["cook", "eat"], p = ["fish", "duck", "mushroom"] },
     { a = ["trader", "farmer"], v = ["sell", "buy"], p = ["horse", "cow", "wool", "salt"] },
+]
+
+[[examples]]
+id = "recent_past"
+needs = ["tense", "REC"]
+english = "The {a} {v:past} just now."
+clause = { subject = { noun = "$a" }, verb = "$v", tense = "recent" }
+choices = [
+    { a = ["#person", "#kin"], v = ["return", "leave", "wake", "fall", "come"] },
+    { a = ["dog", "horse", "goat"], v = ["die", "wake", "return"] },
+    { a = ["tree", "wall", "bridge"], v = "fall" },
 ]
 
 [[examples]]

@@ -303,6 +303,30 @@ pub enum GrammarEvent {
         from: Gram,
         to: Gram,
     },
+    /// The marker of one value came to mark another, of its own category or of
+    /// another one: what said that a thing is finished says that it is past.
+    /// A marker that the new value had already gave way to it.
+    ValueShifted {
+        category: Category,
+        from: Gram,
+        /// The category of the new value.
+        into: Category,
+        to: Gram,
+        /// What the unmarked value of that category is called from then on,
+        /// where the category or the name is new.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        unmarked: Option<Gram>,
+        /// The value that went with it: once the old passive is the plain way
+        /// to say who does what, there is no accusative.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dropped: Option<Gram>,
+    },
+    /// A word came to be said beside the negator, on the other side of the
+    /// verb, so that negation has two parts.
+    NegationDoubled { concept: ConceptId },
+    /// The older of the two negators was no longer said, and the word that had
+    /// joined it negates by itself.
+    NegatorDropped,
     /// A verb came to mark possibility or necessity.
     AuxiliaryArose { auxiliary: Auxiliary },
     /// Such a verb no longer did.
@@ -357,6 +381,19 @@ impl GrammarEvent {
             } => {
                 let worn = |g: &Gram| innovations.iter().any(|i| i.gram == *g);
                 syntax.modals.retain(|m| !worn(&m.gram));
+            }
+            // The affix is all that is left of the word.
+            Self::Grammaticalized {
+                category: Category::Negation,
+                ..
+            } => syntax.negator = None,
+            Self::NegationDoubled { concept } => {
+                syntax.second_negator = Some(concept.clone());
+            }
+            Self::NegatorDropped => {
+                syntax.negator = syntax.second_negator.take();
+                let before = syntax.is(Lever::NegationBeforeVerb);
+                syntax.set(Lever::NegationBeforeVerb, !before);
             }
             Self::QuestionParticle { last, .. } => {
                 syntax.polar_question = PolarQuestion::Particle;
@@ -422,6 +459,7 @@ impl GrammarEvent {
             | Self::ClassEmptied { .. }
             | Self::HarmonyLost { .. }
             | Self::AffixesLevelled { .. }
+            | Self::ValueShifted { .. }
             | Self::RangeChanged { .. } => {}
         }
     }

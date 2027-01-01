@@ -63,6 +63,7 @@ The integration tests of each crate are one binary, since each further one is a 
 - Every statement of the grammar has forms to show it, and every example that is called for can be composed and is glossed. No two languages of a family repeat an example.
 - In the examples, a word that is all marker sounds as that marker does. Clauses heed each other: a verb agrees with the noun that a pronoun stands for, a verb that is not finite shows no person or tense, and only the subject of a verb with an object is ergative.
 - A verb agrees only where it has tense, aspect or mood, and only a language with number has gender.
+- Two negators stand on two sides of the verb. A marker that went over to another value has left the one it had.
 - Articles, modals and uses of classifiers are regions of their maps, and no two markers of a language cover one meaning.
 - A built word follows from its parts. No two numbers sound alike.
 - A loan comes from a neighbour that was met, and what spreads comes from one met before. With contact switched off nothing is borrowed.

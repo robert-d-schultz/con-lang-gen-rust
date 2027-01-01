@@ -264,6 +264,9 @@ fn inflection_events(h: &History) -> BTreeSet<&'static str> {
             category: Category::Modality,
             ..
         } => Some("auxiliary became a particle"),
+        GrammarEvent::ValueShifted { .. } => Some("marker went over to another value"),
+        GrammarEvent::NegationDoubled { .. } => Some("negation doubled"),
+        GrammarEvent::NegatorDropped => Some("older negator dropped"),
         GrammarEvent::AuxiliaryArose { .. } => Some("auxiliary arose"),
         GrammarEvent::AuxiliaryLost { .. } => Some("auxiliary lost"),
         _ => None,
@@ -318,6 +321,21 @@ fn measure_constructions(l: &Language, mut add: impl FnMut(&str, String)) {
     for (c, p) in &s.constructions {
         add(&format!("{c:?}"), format!("{p:?}"));
     }
+    let negation = l.grammar.morphology.system(Category::Negation);
+    let mut negation = negation.map_or("word".to_owned(), |s| format!("{:?}", s.expression));
+    if s.second_negator.is_some() {
+        negation.push_str(" + word");
+    }
+    add("negation", negation);
+    let negator = s.negator.as_ref();
+    add("negating word", negator.map_or("not", |c| &c.0).to_owned());
+    let case = l.grammar.morphology.system(Category::Case);
+    let genitive = case.map(|s| s.values.iter().any(|g| g.0 == "GEN").to_string());
+    add(
+        "genitive among cases",
+        genitive.unwrap_or_else(|| "no cases".to_owned()),
+    );
+    add("alignment", format!("{:?}", s.alignment));
     add("classifiers", s.classifiers.len().to_string());
     let uses: Vec<String> = s.classifier_uses.iter().map(|u| format!("{u:?}")).collect();
     add("classifiers stand with", uses.join(" + "));
@@ -420,6 +438,9 @@ fn measure_branch(h: &History, tally: &mut Tally) {
         add("settings that came from", from.to_owned());
     }
     for c in &h.grammar_changes {
+        if let GrammarEvent::ValueShifted { from, to, .. } = &c.event {
+            add("marker went over", format!("{from} > {to}"));
+        }
         if let GrammarEvent::Grammaticalized {
             category,
             innovations,

@@ -933,13 +933,24 @@ impl<'a> Speaker<'a> {
             let marked = glossed(&words, "NEG") || glossed(&plain, "AFF");
             // Without a negative form of the verb, the word for 'not'.
             if said(&words) == said(&plain) || !marked {
-                let not = self.plain(WordClass::Particle, "not", Some("NEG"))?;
+                let word = (self.lang.grammar.syntax.negator.as_ref()).map_or("not", |c| &c.0);
+                let not = self.plain(WordClass::Particle, word, Some("NEG"))?;
                 let at = if self.set(Lever::NegationBeforeVerb, niches) {
                     0
                 } else {
                     words.len()
                 };
                 words.insert(at, not);
+            }
+            // The second negator stands on the other side.
+            if let Some(second) = &self.lang.grammar.syntax.second_negator {
+                let second = self.plain(WordClass::Particle, &second.0, Some("NEG"))?;
+                let at = if self.set(Lever::NegationBeforeVerb, niches) {
+                    words.len()
+                } else {
+                    0
+                };
+                words.insert(at, second);
             }
         }
         Some(Self::group(PhraseLabel::VerbGroup, words))
@@ -984,12 +995,13 @@ impl<'a> Speaker<'a> {
                 let wanted: &[&str] = match s.category {
                     Category::Tense => match c.tense {
                         Time::Remote => &["REM", "PST", "NFUT"],
+                        Time::Recent => &["REC", "PST", "NFUT"],
                         Time::Past => &["PST", "NFUT"],
                         Time::Present => &["PRS", "NFUT"],
                         Time::Future => &["FUT"],
                     },
                     Category::Aspect => match (c.aspect, c.tense) {
-                        (Course::Completed, Time::Past | Time::Remote) => &["PFV"],
+                        (Course::Completed, Time::Past | Time::Recent | Time::Remote) => &["PFV"],
                         (Course::Habitual, _) => &["HAB", "IPFV"],
                         (Course::Completed | Course::Ongoing, _) => &["IPFV"],
                     },

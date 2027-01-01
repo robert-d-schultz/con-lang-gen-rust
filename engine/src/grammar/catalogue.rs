@@ -124,6 +124,8 @@ pub struct SyntaxData {
     pub wh_initial_given_ov: Probability,
     pub wh_initial_given_vo: Probability,
     pub negation_before_verb: Probability,
+    pub double_negation: Probability,
+    pub second_negators: Vec<Weighted<ConceptId>>,
     pub relativizer_given_relative_first: Probability,
     pub relativizer_otherwise: Probability,
     pub relativizers: Vec<Weighted<ConceptId>>,

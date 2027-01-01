@@ -293,7 +293,7 @@ impl Renderer<'_> {
         let singular = subject.person == Person::Sg3;
         let is = |concept: &str| c.verb == Term::of(concept);
         let not = |v: String| if c.negative { format!("{v} not") } else { v };
-        let past = matches!(c.tense, Time::Past | Time::Remote);
+        let past = matches!(c.tense, Time::Past | Time::Recent | Time::Remote);
         let be = match (subject.person, past) {
             (Person::Sg1 | Person::Sg3, true) => "was",
             (_, true) => "were",
@@ -423,7 +423,7 @@ impl Renderer<'_> {
         };
         // The verb with which languages say 'more than' is that for winning.
         if self.literal && self.exceeds(&c) {
-            let past = matches!(c.tense, Time::Past | Time::Remote);
+            let past = matches!(c.tense, Time::Past | Time::Recent | Time::Remote);
             verb = match (past, subject.person) {
                 (true, _) => "exceeded",
                 (false, Person::Sg3) => "exceeds",
@@ -484,7 +484,7 @@ impl Renderer<'_> {
     }
 
     fn existing(&self, c: &Clause, subject: Agreement) -> String {
-        let past = matches!(c.tense, Time::Past | Time::Remote);
+        let past = matches!(c.tense, Time::Past | Time::Recent | Time::Remote);
         let singular = subject.person == Person::Sg3;
         match (c.negative, past, singular) {
             (true, true, _) => "did not exist",

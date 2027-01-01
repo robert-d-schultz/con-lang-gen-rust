@@ -854,6 +854,7 @@ fn run_epochs(
     let t = &cat.sound_changes.timing;
     let mut rng = stream("history");
     let mut grammar_rng = stream("grammar/change");
+    let mut value_rng = stream("grammar/change/values");
     let mut grammar_changes = Vec::new();
     let mut sporadic_rng = stream("history/sporadic");
     let mut sporadic_changes: Vec<SporadicChange> = Vec::new();
@@ -916,7 +917,8 @@ fn run_epochs(
             pace: pace(cat, branch, (epoch, date_bp), &neighbours),
             neighbours,
         };
-        grammatical::run_epoch(cat, &now, state, &mut grammar_rng, &mut grammar_changes);
+        let streams = (&mut grammar_rng, &mut value_rng);
+        grammatical::run_epoch(cat, &now, state, streams, &mut grammar_changes);
         state.ease_inflection();
     }
     Events {

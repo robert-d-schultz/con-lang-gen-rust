@@ -128,6 +128,9 @@ per_millennium = 0.25
 gram = "REM"
 per_millennium = 0.2
 [[disuse]]
+gram = "REC"
+per_millennium = 0.1
+[[disuse]]
 gram = "OPT"
 per_millennium = 0.2
 [[disuse]]
@@ -249,10 +252,17 @@ category = "tense"
 gram = "FUT"
 sources = ["go", "come", "want", "take"]
 weight = 6
+# 'Come from doing' is to have just done. It joins a past, and may take its
+# place (below).
+[[clines]]
+category = "tense"
+gram = "REC"
+sources = ["come"]
+weight = 6
 [[clines]]
 category = "aspect"
 gram = "PFV"
-sources = ["throw", "give", "take"]
+sources = ["finish", "throw", "give", "take"]
 weight = 3
 [[clines]]
 category = "aspect"
@@ -306,6 +316,16 @@ sources = ["go"]
 weight = 1
 [[clines]]
 category = "case"
+gram = "ABL"
+sources = ["leave", "come"]
+weight = 2
+[[clines]]
+category = "case"
+gram = "GEN"
+sources = ["thing"]
+weight = 2
+[[clines]]
+category = "case"
 gram = "INS"
 sources = ["with", "take", "hand"]
 weight = 2
@@ -341,6 +361,80 @@ category = "form"
 gram = "PTCP"
 sources = ["that"]
 weight = 1
+
+# The way goes on from one grammatical value to another, which the same marker
+# then has: what said that a thing is finished says that it is past, as in
+# spoken French and southern German (Bybee, Perkins & Pagliuca 1994), or that
+# one knows of it by what it left behind, as in Turkish; the case for where
+# something is from becomes that of a possessor, as in Romance, or, by way of
+# the passive, that of the one who acts, as in Indo-Aryan (Heine & Kuteva
+# 2002). `unmarked` is what the value without a marker beside the new one must
+# be called; a category or name that is not there yet comes with it. `without`
+# names values that do not go with the new one, `needs` one that must be there,
+# and `drops` one that goes: once the passive is the plain way to say who does
+# what, its subject is an object without a mark, and no accusative is left. With `ousts` the marker takes
+# the place of an older one, which may go over to another value (`pushes`, with
+# its chance); without it, only of one that has worn away. The rates are
+# guesses, but for the ergative, whose rate is multiplied by its share for the
+# order of verb and object in data/grammar.toml.
+[[shifts]]
+from = ["aspect", "PFV"]
+to = ["tense", "PST"]
+unmarked = "PRS"
+ousts = true
+pushes = ["REM", 0.4]
+per_millennium = 0.1
+[[shifts]]
+from = ["tense", "REC"]
+to = ["tense", "PST"]
+unmarked = "PRS"
+ousts = true
+pushes = ["REM", 0.4]
+per_millennium = 0.12
+[[shifts]]
+from = ["aspect", "PFV"]
+to = ["evidentiality", "INFR"]
+unmarked = "DIR"
+per_millennium = 0.02
+[[shifts]]
+from = ["mood", "OPT"]
+to = ["mood", "SBJV"]
+unmarked = "IND"
+per_millennium = 0.08
+[[shifts]]
+from = ["case", "ABL"]
+to = ["case", "GEN"]
+per_millennium = 0.1
+[[shifts]]
+from = ["case", "ABL"]
+to = ["case", "ERG"]
+unmarked = "ABS"
+without = ["ERG"]
+drops = "ACC"
+needs = ["voice", "PASS"]
+per_millennium = 0.4
+[[shifts]]
+from = ["case", "INS"]
+to = ["case", "ERG"]
+unmarked = "ABS"
+without = ["ERG"]
+drops = "ACC"
+needs = ["voice", "PASS"]
+per_millennium = 0.4
+[[shifts]]
+from = ["case", "GEN"]
+to = ["case", "ERG"]
+unmarked = "ABS"
+without = ["ERG"]
+drops = "ACC"
+per_millennium = 0.15
+
+# Jespersen's cycle: a word joins the negator to strengthen it, and later
+# negates by itself, as French 'pas' did (Jespersen 1917). The rates keep double
+# negation at its share in data/grammar.toml.
+[negation]
+doubled_per_millennium = 0.07
+dropped_per_millennium = 0.6
 
 # Agreement comes from the subject pronouns, all at once. The third person
 # singular stays unmarked, as it most often is.

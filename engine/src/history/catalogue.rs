@@ -387,6 +387,8 @@ pub struct GrammarChangeData {
     pub harmony: HarmonyChange,
     pub grammaticalization: Grammaticalization,
     pub clines: Vec<Cline>,
+    pub shifts: Vec<ValueShift>,
+    pub negation: NegationChange,
     pub agreement: AgreementSource,
     pub gender: GenderChange,
     pub classes: ClassChange,
@@ -541,6 +543,42 @@ pub struct Cline {
     pub affix: bool,
 }
 
+/// A path from one grammatical value to another, which its marker takes.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ValueShift {
+    pub from: (Category, Gram),
+    pub to: (Category, Gram),
+    /// What the unmarked value beside the new one must be called.
+    #[serde(default)]
+    pub unmarked: Option<Gram>,
+    /// Values with which the new one does not go.
+    #[serde(default)]
+    pub without: Vec<Gram>,
+    /// A value that the language must have.
+    #[serde(default)]
+    pub needs: Option<(Category, Gram)>,
+    /// A value that goes when the new one comes.
+    #[serde(default)]
+    pub drops: Option<Gram>,
+    /// Whether the marker drives out one that the new value has already.
+    /// Otherwise it takes the place only of one that can't be heard.
+    #[serde(default)]
+    pub ousts: bool,
+    /// The value that a marker driven out may go over to, and the chance.
+    #[serde(default)]
+    pub pushes: Option<(Gram, Probability)>,
+    pub per_millennium: Probability,
+}
+
+/// How negation comes to be said twice, and then once again.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NegationChange {
+    pub doubled_per_millennium: Probability,
+    pub dropped_per_millennium: Probability,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AgreementSource {
@@ -571,6 +609,9 @@ impl GrammarChangeData {
         }
         if let Some(c) = self.clines.iter().find(|c| c.sources.is_empty()) {
             return Err(format!("the cline to {} has no sources", c.gram));
+        }
+        if let Some(s) = self.shifts.iter().find(|s| s.from == s.to) {
+            return Err(format!("{} shifts to itself", s.from.1));
         }
         Ok(())
     }
