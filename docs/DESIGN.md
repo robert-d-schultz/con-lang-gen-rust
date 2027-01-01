@@ -58,7 +58,7 @@ Those that shape the code, with the reason for each.
 
 **Tunable numbers live in `data/`,** as TOML read at run time, so that tuning needs no rebuild.
 
-**The book goes from the known to the unknown:** from the living languages, through those known from writing, to the reconstructed ones. The forms it gives for the proto-language are the true ones. A simple comparative reconstruction is run as a check, and the book reports how far it agrees. What a scholar could not have known is only partly hidden; see [ISSUES.md](ISSUES.md).
+**The book goes from the known to the unknown:** from the living languages, through those known from writing, to the reconstructed ones. The forms it gives for the proto-language are the true ones. A simple comparative reconstruction is run as a check, and the book reports how far it agrees. What a scholar could not have known is only partly hidden; see [IDEAS.md](IDEAS.md).
 
 **Say it only when it is so.** A language without harmony gets no sentence about harmony. Rare features should make languages differ, not make every chapter longer.
 

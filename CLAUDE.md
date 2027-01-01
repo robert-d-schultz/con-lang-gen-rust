@@ -1,6 +1,6 @@
 # con-lang-gen-rust
 
-Generates a fictional language family from one seed and typesets it as a LaTeX pamphlet. Rust rewrite of the Haskell `con-lang-gen`. The documentation starts at [docs/README.md](docs/README.md): principles in `docs/DESIGN.md`, structure in `docs/ARCHITECTURE.md`, and a page for each part in `docs/parts/`. Read the page of a part before working on it, and keep the two in line: if the code departs from it, say so and rewrite the passage in the same change. Pages describe the program as it is, so add no "as built" sections. Open bugs and gaps go in `docs/ISSUES.md`, and are deleted there when done.
+Generates a fictional language family from one seed and typesets it as a LaTeX pamphlet. Rust rewrite of the Haskell `con-lang-gen`. The documentation starts at [docs/README.md](docs/README.md): principles in `docs/DESIGN.md`, structure in `docs/ARCHITECTURE.md`, and a page for each part in `docs/parts/`. Read the page of a part before working on it, and keep the two in line: if the code departs from it, say so and rewrite the passage in the same change. Pages describe the program as it is, so add no "as built" sections. What comes out wrong goes in `docs/ISSUES.md`; what is not built yet, and guesses to replace by figures, in `docs/IDEAS.md`. Entries are deleted when done.
 
 ## Layout
 

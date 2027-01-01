@@ -5,7 +5,8 @@
 | [DESIGN.md](DESIGN.md) | What the program is for, its principles, and the decisions behind it |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The crates, the family record, random streams, the change log, which module uses which |
 | [TESTING.md](TESTING.md) | The tests and their invariants, golden snapshots, the survey tools |
-| [ISSUES.md](ISSUES.md) | What is wrong, missing or only guessed at, and ideas for later |
+| [ISSUES.md](ISSUES.md) | What comes out wrong: bugs, and results that are not believable |
+| [IDEAS.md](IDEAS.md) | What is not built yet, and numbers that are only guessed at |
 | [REVIEWING.md](REVIEWING.md) | How to read a generated book critically, and the standards it is held to |
 | [HISTORY.md](HISTORY.md) | What was built when, and the versions of the record |
 
@@ -28,7 +29,7 @@ The folders [data](../data/README.md), [schema](../schema/README.md), [golden](.
 ## Keeping it in order
 
 - **Describe the program as it is,** in the present tense. When something changes, rewrite the passage; don't add a section about the change below it. Git has the old text.
-- **One place for each fact.** What is wrong or left out goes in ISSUES.md, not at the end of a part's page. A finished issue is deleted there. A milestone or a new record version gets a line in HISTORY.md.
+- **One place for each fact.** What is wrong goes in ISSUES.md and what is left out in IDEAS.md, not at the end of a part's page. A finished entry is deleted there. A milestone or a new record version gets a line in HISTORY.md.
 - **Say why.** The code shows what it does. These pages are for the reasons, the invariants, and what is surprising.
 - **Leave numbers in `data/`.** Quote one only if the text makes no sense without it, and give the date of anything measured.
 - **From code, refer to a file** (`docs/parts/grammar.md`), not to a heading, since headings change. Comments in `data/*.toml` count towards the record's fingerprint, so editing one changes the golden snapshots.

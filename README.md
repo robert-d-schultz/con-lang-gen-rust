@@ -65,8 +65,9 @@ laws and other changes that made it, and its words. Before the reconstructions
 stands their evidence: cognate sets, sound correspondences and the descent of
 the scripts. An appendix has one short text in the proto-language and every
 attested language. Each script is set in a font
-generated for it, written to `build/fonts/`. What is missing is listed in
-[docs/ISSUES.md](docs/ISSUES.md).
+generated for it, written to `build/fonts/`. Known faults are listed in
+[docs/ISSUES.md](docs/ISSUES.md), and what is not built yet in
+[docs/IDEAS.md](docs/IDEAS.md).
 
 ## Licence
 

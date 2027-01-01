@@ -8,7 +8,7 @@ The tests see that a book agrees with its record. They don't see that it reads b
 2. **Take a side.** An *editor* asks whether the text is clear, needed and said once. A *linguist* asks whether the languages can be believed and whether the conventions of the field are kept. They find different things.
 3. **Count before you blame.** One book shows that something happened, not that it is a habit. Count it over the living and extinct languages of seeds 1–40, and compare the result with the world: a rare thing is welcome at its true frequency.
 4. **Find the cause.** A sentence that is wrong once mostly comes from a template or a weight that is wrong everywhere.
-5. **Fix it, count again,** and note the figures below. Whatever is left goes in [ISSUES.md](ISSUES.md). If the finding is a rule, add it to the checks, and to the tests if a program can check it.
+5. **Fix it, count again,** and note the figures below. Whatever is left goes in [ISSUES.md](ISSUES.md), or in [IDEAS.md](IDEAS.md) if it is something not built yet. If the finding is a rule, add it to the checks, and to the tests if a program can check it.
 
 ## Checks
 
