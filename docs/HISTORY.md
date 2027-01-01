@@ -80,5 +80,6 @@ Finished on 24 December 2026.
 | 40 | `splits` of a law or an inherited rule by what became of the sounds, in place of one `split` |
 | 41 | The constructions `owned`, `joining`, `degree` and `excess`, and the word for *very* |
 | 42 | The category `object_agreement` and the construction `object_indexing` |
+| 43 | The construction `verb_pairs` and its four patterns, and verbs of their own for the use with an object |
 
 Number 14 was skipped.

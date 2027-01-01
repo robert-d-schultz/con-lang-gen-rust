@@ -15,7 +15,7 @@ use super::state::State;
 use crate::data::Catalogue;
 use crate::grammar::catalogue::Traits;
 use crate::grammar::construction::{
-    Classifier, Construction, ConstructionData, Linker, Pattern, PatternData,
+    Available, Classifier, Construction, ConstructionData, Linker, Pattern, PatternData,
 };
 use crate::grammar::copula::Copula;
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
@@ -24,8 +24,9 @@ use crate::grammar::terms::{
     BasicOrder, Category, Host, INCLUSIVE, OF_OBJECT, Person, PolarQuestion,
 };
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source, person_of};
-use crate::lexicon::catalogue::ConceptId;
-use crate::lexicon::catalogue::Gram;
+use crate::language::Language;
+use crate::lexicon::catalogue::{AffixUse, ConceptId, Gram};
+use crate::lexicon::formation::WordFormation;
 use crate::lexicon::{LexemeId, Lexicon};
 use crate::phonology::catalogue::Side;
 use crate::phonology::segment::Segment;
@@ -48,6 +49,43 @@ pub(super) struct Moment<'a> {
     pub neighbours: Vec<&'a Exposure>,
     /// How fast inflection is simplified, in percent of the usual.
     pub pace: u32,
+    /// The parent's affixes for making words. Which of them the branch loses
+    /// is known only when it is over ([`outlived`]).
+    pub formation: &'a WordFormation,
+}
+
+impl Moment<'_> {
+    /// Whether there are the words that a language with two roots for pairs
+    /// of verbs has.
+    fn two_roots(&self, cat: &Catalogue) -> bool {
+        let mut all = cat.lexicon.concepts.iter();
+        all.any(|c| c.with_object.is_some() && self.words.contains_key(&c.id))
+    }
+}
+
+/// The change of a pattern whose marker a branch has lost: where it was the
+/// causative, the passive may mark the other member of a pair, and otherwise
+/// nothing does.
+pub(super) fn outlived(language: &Language) -> Option<GrammarEvent> {
+    let construction = Construction::VerbPairs;
+    let from = language.grammar.syntax.pattern(construction);
+    let passive = Gram("PASS".to_owned());
+    let passive = language
+        .grammar
+        .morphology
+        .is_heard(Category::Voice, &passive);
+    let causative = language.formation.affix(AffixUse::Causative).is_some();
+    let (lost, to) = match from {
+        Some(Pattern::Causative) if passive => (!causative, Pattern::Anticausative),
+        Some(Pattern::Causative) => (!causative, Pattern::Labile),
+        Some(Pattern::Anticausative) => (!passive, Pattern::Labile),
+        _ => return None,
+    };
+    lost.then_some(GrammarEvent::PatternChanged {
+        construction,
+        from,
+        to: Some(to),
+    })
 }
 
 /// Which lexeme expresses each concept in an epoch.
@@ -1069,8 +1107,13 @@ impl<'a> Draw<'a, '_, '_> {
     fn pattern(&mut self, c: &ConstructionData) {
         let now = self.state.syntax.pattern(c.name);
         let open: Vec<&PatternData> = {
-            let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
-            c.open(&has, &self.state.syntax.constructions)
+            let means = Available {
+                has: &|k, g| self.state.morphology.has(k, g),
+                heard: &|k, g| self.is_heard(k, g),
+                affix: &|u| self.now.formation.affix(u).is_some(),
+                words: self.now.two_roots(self.cat),
+            };
+            c.open(&means, &self.state.syntax.constructions)
         };
         let best = open.iter().find(|p| p.always);
         let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
@@ -1826,6 +1869,8 @@ impl<'a> Draw<'a, '_, '_> {
             // demonstrative and the numeral move on.
             let rests = lever == Lever::AdjectiveFirst && self.is_fresh(lever);
             let untenable = !lever.is_clausal() && share >= d.untenable && !rests;
+            // It is the order of verb and object that drives it out.
+            let cause = if untenable { Cause::Harmony } else { cause };
             if let Some(rival) = setting.rival {
                 let now = (rival.niche, rival.share);
                 self.rival(lever, cause, now, untenable, &places.survives);
@@ -2054,7 +2099,7 @@ mod tests {
         made.clone()
     }
 
-    fn moment<'a>(language: &Language, survivors: &'a BTreeSet<LexemeId>) -> Moment<'a> {
+    fn moment<'a>(language: &'a Language, survivors: &'a BTreeSet<LexemeId>) -> Moment<'a> {
         Moment {
             epoch: 1,
             date_bp: 1000,
@@ -2063,6 +2108,7 @@ mod tests {
             survivors,
             neighbours: Vec::new(),
             pace: 100,
+            formation: &language.formation,
         }
     }
 

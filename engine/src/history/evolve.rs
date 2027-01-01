@@ -975,6 +975,7 @@ fn run_epochs(
             words: grammatical::words_in(&parent.lexicon, (&words.changes, &words.losses), epoch),
             survivors,
             pace: pace(cat, branch, (epoch, date_bp), &neighbours),
+            formation: &parent.formation,
             neighbours,
         };
         let apart = |c| stream(&format!("grammar/apart/{c:?}/{epoch}"));
@@ -1330,6 +1331,18 @@ fn run(
     history.formation_changes =
         derivational::draw(cat, parent, &history, &language, &mut stream("formation"));
     language.formation = derivational::follow(cat, parent, &history, &language);
+    if let Some(event) = grammatical::outlived(&language) {
+        event.enact_on(&mut language.grammar.syntax);
+        let epoch = branch.epochs(t.epoch_years);
+        history.grammar_changes.push(GrammarChange {
+            epoch,
+            date_bp: branch.epoch_start(epoch, t.epoch_years),
+            cause: Cause::Forms,
+            neighbour: None,
+            event,
+            examples: Vec::new(),
+        });
+    }
     note_missed(
         &mut history.lexical_changes,
         &history.sound_changes,

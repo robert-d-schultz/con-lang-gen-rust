@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use crate::data::Catalogue;
 use crate::grammar;
 use crate::grammar::Lever;
+use crate::grammar::construction::{Construction, Pattern};
 use crate::grammar::terms::MorphType;
 use crate::language::{Language, occurring_segments};
 use crate::lexicon::catalogue::{Concept, ConceptId};
@@ -111,25 +112,6 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
     );
     let words = (&cat.grammar, &cat.functions);
     grammar::draw_function_words(words, &mut grammar, (&lexicon, &maker), &stream);
-    grammar::draw_constructions(words, &mut grammar, &stream);
-    // The words that the grammar asks for.
-    let reflexive = grammar.syntax.reflexive.as_ref();
-    let called = |c: &Concept| c.only_as_reflexive && reflexive == Some(&c.id);
-    lexicon::add_called_for(
-        &cat.lexicon,
-        &called,
-        &maker,
-        seed,
-        "proto/lexicon",
-        &mut lexicon,
-    );
-    let mut numerals = numerals::generate(
-        &cat.numerals,
-        &cat.lexicon,
-        &maker,
-        (seed, "proto/numerals"),
-        &mut lexicon,
-    );
     let mut formation_rng = stream("formation");
     let follows = formation_rng.chance(cat.formation.follows_genitive);
     let head_last = grammar.syntax.is(Lever::GenitiveFirst) == follows;
@@ -138,6 +120,22 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
         &maker,
         (grammar.morphology.suffixing, head_last),
         &mut formation_rng,
+    );
+    grammar::draw_constructions(words, &mut grammar, &formation, &stream);
+    // The words that the grammar asks for.
+    let reflexive = grammar.syntax.reflexive.as_ref();
+    let two_roots = grammar.syntax.pattern(Construction::VerbPairs) == Some(Pattern::TwoRoots);
+    let called = |c: &Concept| {
+        (c.only_as_reflexive && reflexive == Some(&c.id)) || (two_roots && c.with_object.is_some())
+    };
+    let stem = "proto/lexicon";
+    lexicon::add_called_for(&cat.lexicon, &called, &maker, seed, stem, &mut lexicon);
+    let mut numerals = numerals::generate(
+        &cat.numerals,
+        &cat.lexicon,
+        &maker,
+        (seed, "proto/numerals"),
+        &mut lexicon,
     );
     formation::build(
         &cat.formation,

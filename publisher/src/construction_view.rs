@@ -23,6 +23,7 @@ pub const fn name(c: Construction) -> &'static str {
         Construction::Purpose => "purpose",
         Construction::CountedNoun => "a counted noun",
         Construction::Giving => "the recipient of a gift",
+        Construction::VerbPairs => "a pair such as `the house burned' and `he burned the house'",
         Construction::Quality => "adjectives as predicates",
         Construction::Identity => "a noun as predicate",
         Construction::Address => "respect for the one spoken to",
@@ -87,6 +88,12 @@ pub const fn manner(c: Construction, p: Pattern) -> &'static str {
         (_, Pattern::RecipientAsObject) => {
             "as the object of `give', the gift being marked like an instrument"
         }
+        (_, Pattern::Causative) => "by the plain verb without an object and its causative with one",
+        (_, Pattern::Anticausative) => {
+            "by the plain verb with an object and its passive without one"
+        }
+        (_, Pattern::Labile) => "by one verb with and without an object",
+        (_, Pattern::TwoRoots) => "by two different verbs",
         (_, Pattern::AsVerb) => "like verbs",
         (_, Pattern::SomeAsVerbs) => "like verbs, but for a few common ones",
         (_, Pattern::AsNoun) => "like nouns",
@@ -180,6 +187,10 @@ pub struct ConstructionsView {
     pub passive: bool,
     pub antipassive: bool,
     pub imperative: bool,
+    /// How pairs like 'burn' with and without an object are told apart.
+    pub verb_pairs: Option<Pattern>,
+    /// The words of such a pair with two roots.
+    pub pair_words: Vec<(String, String)>,
     /// The affix that makes a verb causative.
     pub causative: Option<String>,
 }
@@ -285,6 +296,14 @@ pub fn build(record: &FamilyRecord, lang: &Language) -> ConstructionsView {
         temporal_word: linker(Linker::Temporal),
         classifiers: (s.classifiers.iter())
             .map(|c| classifier(record, lang, c))
+            .collect(),
+        verb_pairs: s.pattern(Construction::VerbPairs),
+        pair_words: ["burn", "burn_tr"]
+            .map(|c| lang.lexicon.for_concept(c).map(|l| l.form.to_string()))
+            .into_iter()
+            .collect::<Option<Vec<_>>>()
+            .and_then(|w| Some((w.first()?.clone(), w.get(1)?.clone())))
+            .into_iter()
             .collect(),
         passive: has(Category::Voice, "PASS"),
         antipassive: has(Category::Voice, "ANTIP"),

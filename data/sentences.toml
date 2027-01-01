@@ -109,10 +109,10 @@ subsistence = { foraging = "hunt", herding = "milk_v", shifting_fields = "reap",
 
 # English forms that the regular rules do not give.
 [english]
-past = { be = "was", have = "had", see = "saw", hear = "heard", know = "knew", sleep = "slept", bite = "bit", cut = "cut", hit = "hit", eat = "ate", drink = "drank", give = "gave", say = "said", sing = "sang", fall = "fell", come = "came", go = "went", run = "ran", swim = "swam", fly = "flew", sell = "sold", split = "split", marry = "married", bury = "buried", stand = "stood", sit = "sat", build = "built", make = "made", take = "took", throw = "threw", hold = "held", carry = "carried", tie = "tied", die = "died", love = "loved", stab = "stabbed", find = "found", weep = "wept", buy = "bought", break = "broke", swell = "swelled", flee = "fled", wake = "woke", begin = "began", steal = "stole", send = "sent", bring = "brought", win = "won", weave = "wove", hide = "hid", lead = "led", speak = "spoke", leave = "left", forget = "forgot", teach = "taught", dig = "dug", put = "put", learn = "learnt", think = "thought", freeze = "froze" }
+past = { be = "was", have = "had", see = "saw", hear = "heard", know = "knew", sleep = "slept", bite = "bit", cut = "cut", hit = "hit", eat = "ate", drink = "drank", give = "gave", say = "said", sing = "sang", fall = "fell", come = "came", go = "went", run = "ran", swim = "swam", fly = "flew", sell = "sold", split = "split", marry = "married", bury = "buried", stand = "stood", sit = "sat", build = "built", make = "made", take = "took", throw = "threw", hold = "held", carry = "carried", tie = "tied", die = "died", love = "loved", stab = "stabbed", find = "found", weep = "wept", buy = "bought", break = "broke", break_tr = "broke", swell = "swelled", flee = "fled", wake = "woke", wake_tr = "woke", begin = "began", steal = "stole", send = "sent", bring = "brought", win = "won", weave = "wove", hide = "hid", lead = "led", speak = "spoke", leave = "left", forget = "forgot", teach = "taught", dig = "dug", put = "put", learn = "learnt", think = "thought", freeze = "froze" }
 present = { be = "is", have = "has", go = "goes", fly = "flies", carry = "carries", wash = "washes", push = "pushes" }
 plural = { body = "bodies", man = "men", woman = "women", child = "children", person = "people", wolf = "wolves", wife = "wives", fish = "fish", deer = "deer", sheep = "sheep", foot = "feet", tooth = "teeth", leaf = "leaves", enemy = "enemies", berry = "berries", thief = "thieves", knife = "knives", goose = "geese", mouse = "mice" }
-participle = { sew = "sewn", weave = "woven", hide = "hidden", bite = "bitten", steal = "stolen", see = "seen", eat = "eaten", take = "taken", give = "given", break = "broken" }
+participle = { sew = "sewn", weave = "woven", hide = "hidden", bite = "bitten", steal = "stolen", see = "seen", eat = "eaten", take = "taken", give = "given", break = "broken", break_tr = "broken" }
 present_participle = { be = "being", see = "seeing", flee = "fleeing", run = "running", cut = "cutting", hit = "hitting", put = "putting", win = "winning", dig = "digging", sit = "sitting", swim = "swimming", stab = "stabbing", split = "splitting", begin = "beginning", forget = "forgetting", die = "dying", lie = "lying", tie = "tying" }
 comparative = { big = "bigger" }
 # Whom "he" and "she" stand for in a literal translation; "it" stands for any
@@ -695,6 +695,17 @@ choices = [
     { a = ["woman", "sister"], v = "cook", p = ["meat", "fish"] },
     { a = ["dog", "guest"], v = ["eat", "drink"], p = "milk" },
     { a = ["farmer", "neighbour"], v = ["reap", "sow"], p = ["grain", "barley"] },
+]
+
+[[examples]]
+id = "verb_pair"
+english = "The {a} {v:past} the {p}, and the {q} {v:past} too."
+clause = { subject = { noun = "$a" }, verb = "$v", object = { noun = "$p" }, and = { subject = { noun = "$q" }, verb = "$v" } }
+choices = [
+    { a = ["enemy", "warrior", "king"], v = "burn", p = ["house", "temple", "boat"], q = ["forest", "bridge", "field"] },
+    { a = ["farmer", "neighbour", "thief"], v = "burn", p = ["grass", "fence", "cart"], q = ["house", "oak", "barley"] },
+    { a = ["child", "boy", "guest"], v = "break", p = ["pot", "drum", "cup"], q = ["door", "basket"] },
+    { a = ["horse", "smith", "sailor"], v = "break", p = ["fence", "oar", "wheel"], q = ["cart", "rope", "bridge"] },
 ]
 
 [[examples]]

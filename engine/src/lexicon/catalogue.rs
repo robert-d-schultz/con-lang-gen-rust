@@ -47,6 +47,15 @@ impl PartOfSpeech {
     }
 }
 
+/// Whether something that happens to a thing is thought of as coming from the
+/// thing itself, like freezing, or from someone, like breaking.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ComesFrom {
+    Inside,
+    Outside,
+}
+
 /// One concept.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -74,6 +83,14 @@ pub struct Concept {
     /// Usual ways to make a word for it out of others.
     #[serde(default)]
     pub made: Vec<Way>,
+    /// For a verb said both of what happens to a thing and of who brings it
+    /// about, where that is thought to come from.
+    #[serde(default)]
+    pub comes_from: Option<ComesFrom>,
+    /// The verb whose use with an object this one takes over. Only a language
+    /// with two roots for such pairs has it.
+    #[serde(default)]
+    pub with_object: Option<ConceptId>,
     /// For a number, which one. Above five it has a word only where the
     /// language's way of counting gives it one.
     #[serde(default)]
@@ -84,7 +101,9 @@ impl Concept {
     /// Whether every language has a word for it.
     #[must_use]
     pub fn is_universal(&self) -> bool {
-        !self.only_with_clusivity && !self.only_as_reflexive && self.value.is_none_or(|v| v <= 5)
+        let special =
+            self.only_with_clusivity || self.only_as_reflexive || self.with_object.is_some();
+        !special && self.value.is_none_or(|v| v <= 5)
     }
 
     /// The first word of the gloss, as Leipzig glosses use one word.
@@ -164,6 +183,14 @@ pub struct LexiconData {
 }
 
 impl LexiconData {
+    /// The concept that takes over the use of this one with an object, where a
+    /// language has two roots for such pairs.
+    #[must_use]
+    pub fn partner(&self, id: &str) -> Option<&Concept> {
+        let of = |c: &&Concept| c.with_object.as_ref().is_some_and(|x| x.0 == id);
+        self.concepts.iter().find(of)
+    }
+
     /// The concepts that some languages use one word for with this one.
     pub fn related<'a>(&'a self, id: &'a ConceptId) -> impl Iterator<Item = &'a ConceptId> {
         self.colex

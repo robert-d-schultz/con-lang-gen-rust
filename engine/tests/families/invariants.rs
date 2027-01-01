@@ -496,6 +496,46 @@ fn syntax_and_morphology_agree_on_negation() {
     }
 }
 
+/// Of two uses of a verb, with an object and without one, each has the mark
+/// that the pattern gives it, and no other.
+#[test]
+fn pairs_of_verbs_are_marked_by_their_pattern() {
+    use conlang_engine::grammar::construction::{Construction, Pattern};
+    let mut seen = BTreeMap::new();
+    for (seed, record) in records().iter().enumerate() {
+        for node in nodes(&record.root) {
+            let lang = &node.language;
+            let pattern = lang.grammar.syntax.pattern(Construction::VerbPairs);
+            let pattern = pattern.expect("one verb for both is always open");
+            let mut all = lang.sentences.examples.iter();
+            let Some(s) = all.find(|s| s.id == "verb_pair") else {
+                continue;
+            };
+            let at = format!("seed {seed} {}: {pattern:?}, {}", node.id, s.translation);
+            let morphs = || s.words.iter().flat_map(|w| &w.morphs);
+            let marks = |gram: &str| {
+                let shown = morphs().filter(|m| m.gloss.split('.').any(|g| g == gram));
+                shown.count()
+            };
+            let caused = usize::from(pattern == Pattern::Causative);
+            assert_eq!(marks("CAUS"), caused, "{at}");
+            let passive = pattern == Pattern::Anticausative;
+            assert!(marks("PASS") > 0 || !passive, "{at}");
+            assert!(marks("PASS") == 0 || passive, "{at}");
+            // Two different words, neither of which stands twice.
+            if pattern == Pattern::TwoRoots {
+                let id = |c: &str| lang.lexicon.for_concept(c).map(|l| l.id);
+                let said = |c: &str| s.words.iter().any(|w| w.lexeme == id(c));
+                let both = |a: &str, b: &str| id(a).is_some() && said(a) && said(b);
+                let two = both("burn", "burn_tr") || both("break", "break_tr");
+                assert!(two, "{at}");
+            }
+            *seen.entry(pattern).or_insert(0) += 1;
+        }
+    }
+    assert!(seen.len() == 4 && seen.values().all(|n| *n > 5), "{seen:?}");
+}
+
 /// Where negation has two parts, one stands on each side of the verb, and the
 /// word that negates is the one the grammar names.
 #[test]
@@ -1930,8 +1970,19 @@ fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
         english.is_ok_and(|e| e == s.translation)
     });
     let concept = &choice.expect("a choice")[x];
-    let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
-    let all = (0..s.words.len()).filter(|i| lexeme.is_some() && s.words[*i].lexeme == lexeme);
+    let id = |c: &str| lang.lexicon.for_concept(c).map(|l| l.id);
+    // With an object it may be another verb, or the causative of this one.
+    let partner = cat.lexicon.partner(&concept.0).and_then(|c| id(&c.id.0));
+    let gloss = cat.lexicon.concept(concept).map(|c| c.short_gloss());
+    let causative = gloss.map(|g| format!("{g}.CAUS"));
+    let is = |w: &Token| {
+        let same = w.lexeme.is_some() && [id(&concept.0), partner].contains(&w.lexeme);
+        same || w
+            .morphs
+            .iter()
+            .any(|m| Some(&m.gloss) == causative.as_ref())
+    };
+    let all = (0..s.words.len()).filter(|i| is(&s.words[*i]));
     let all: Vec<usize> = all.collect();
     // The same word may stand there as a classifier too.
     let means = |i: &&usize| s.words[**i].morphs.iter().any(|m| !m.grammatical);
@@ -2430,6 +2481,7 @@ fn sentences_follow_the_grammar() {
 /// for.
 #[test]
 fn constructions_follow_the_grammar() {
+    use conlang_engine::grammar::construction::Available;
     use conlang_engine::grammar::functions::ClassifierUse;
     use conlang_engine::grammar::{Lever, Niche};
     let cat = catalogue();
@@ -2440,10 +2492,15 @@ fn constructions_follow_the_grammar() {
             let lang = &node.language;
             let syntax = &lang.grammar.syntax;
             let at = format!("seed {seed} {}", node.id);
-            let has = |c: Category, g: &Gram| lang.grammar.morphology.has(c, g);
+            let means = Available {
+                has: &|c, g| lang.grammar.morphology.has(c, g),
+                heard: &|c, g| lang.grammar.morphology.is_heard(c, g),
+                affix: &|u| lang.formation.affix(u).is_some(),
+                words: lang.lexicon.for_concept("burn_tr").is_some(),
+            };
             for c in &cat.grammar.constructions {
                 let now = syntax.pattern(c.name);
-                let open = c.open(&has, &syntax.constructions);
+                let open = c.open(&means, &syntax.constructions);
                 assert_eq!(now.is_none(), open.is_empty(), "{at}: {:?}", c.name);
                 if let Some(now) = now {
                     assert!(open.iter().any(|p| p.pattern == now), "{at}: {now:?}");

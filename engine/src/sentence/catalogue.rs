@@ -317,6 +317,16 @@ pub enum VoiceKind {
     Reciprocal,
 }
 
+/// How a verb is told from the other of a pair such as 'the house burned' and
+/// 'he burned the house'.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Paired {
+    /// It takes the causative affix.
+    Causative,
+    /// It takes the ending of the passive, though nobody did it.
+    Anticausative,
+}
+
 /// The part of a clause that answers a question.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -423,6 +433,9 @@ pub struct Clause {
     /// Whether the verb takes the causative affix.
     #[serde(skip)]
     pub caused: bool,
+    /// What tells the verb from the other of its pair, if it has one.
+    #[serde(skip)]
+    pub paired: Option<Paired>,
     /// What stands before the clause as its topic.
     #[serde(skip)]
     pub frame: Option<Np>,
@@ -496,6 +509,7 @@ impl Clause {
             wished: false,
             bare: false,
             caused: false,
+            paired: None,
             frame: None,
             next: None,
             link: Link::default(),

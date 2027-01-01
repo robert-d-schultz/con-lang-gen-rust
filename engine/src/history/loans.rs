@@ -149,7 +149,7 @@ pub(super) fn draw(
     for concept in &cat.lexicon.concepts {
         let old = ground.owner.get(&concept.id).copied();
         // A word that the language has no use for takes no draw.
-        if old.is_none() && concept.only_as_reflexive {
+        if old.is_none() && (concept.only_as_reflexive || concept.with_object.is_some()) {
             continue;
         }
         let new = old.is_none() && ground.met.contains(&concept.id) && epoch == 1;

@@ -16,6 +16,14 @@
 #   swadesh    true for the 207 core items
 #   only_with_clusivity  true for a word only languages with an inclusive
 #              and an exclusive 'we' have
+#   comes_from for a verb said both of what happens to a thing and of who
+#              brings it about ('the house burned', 'he burned the house'):
+#              whether that is thought of as coming from the thing itself
+#              ("inside", as with 'freeze') or from someone ("outside", as with
+#              'break'). After the scale in Haspelmath 1993; which verb has
+#              which is a guess
+#   with_object for a verb that only a language with two roots for such a pair
+#              has: the concept whose use with an object it takes over
 #   value      for a number, which one; those above five have a word only
 #              where the language counts in a way that needs it
 #   made       usual ways to make the word out of others, as `use: word`
@@ -147,7 +155,7 @@ concepts = [
     { id = "hunt", gloss = "hunt", pos = "verb", field = "actions", stability = 4, frequency = 3, swadesh = true },
     { id = "hit", gloss = "hit", pos = "verb", field = "actions", stability = 4, frequency = 2, swadesh = true },
     { id = "cut", gloss = "cut", pos = "verb", field = "actions", stability = 3, frequency = 2, swadesh = true },
-    { id = "split", gloss = "split", pos = "verb", field = "actions", stability = 4, frequency = 4, swadesh = true },
+    { id = "split", gloss = "split", pos = "verb", field = "actions", stability = 4, frequency = 4, swadesh = true, comes_from = "outside" },
     { id = "stab", gloss = "stab", pos = "verb", field = "actions", stability = 5, frequency = 4, swadesh = true },
     { id = "scratch", gloss = "scratch", pos = "verb", field = "actions", stability = 4, frequency = 4, swadesh = true },
     { id = "dig", gloss = "dig", pos = "verb", field = "actions", stability = 4, frequency = 4, swadesh = true },
@@ -158,7 +166,7 @@ concepts = [
     { id = "lie", gloss = "lie (down)", pos = "verb", field = "motion", stability = 3, frequency = 3, swadesh = true },
     { id = "sit", gloss = "sit", pos = "verb", field = "motion", stability = 3, frequency = 2, swadesh = true },
     { id = "stand", gloss = "stand", pos = "verb", field = "motion", stability = 3, frequency = 2, swadesh = true },
-    { id = "turn", gloss = "turn", pos = "verb", field = "motion", stability = 5, frequency = 3, swadesh = true },
+    { id = "turn", gloss = "turn", pos = "verb", field = "motion", stability = 5, frequency = 3, swadesh = true, comes_from = "inside" },
     { id = "fall", gloss = "fall", pos = "verb", field = "motion", stability = 4, frequency = 2, swadesh = true },
     { id = "give", gloss = "give", pos = "verb", field = "actions", stability = 2, frequency = 1, swadesh = true },
     { id = "hold", gloss = "hold", pos = "verb", field = "actions", stability = 4, frequency = 2, swadesh = true },
@@ -177,7 +185,7 @@ concepts = [
     { id = "play", gloss = "play", pos = "verb", field = "speech and play", stability = 5, frequency = 3, swadesh = true },
     { id = "float", gloss = "float", pos = "verb", field = "motion", stability = 5, frequency = 4, swadesh = true },
     { id = "flow", gloss = "flow", pos = "verb", field = "motion", stability = 4, frequency = 4, swadesh = true },
-    { id = "freeze", gloss = "freeze", pos = "verb", field = "nature", stability = 4, frequency = 4, swadesh = true },
+    { id = "freeze", gloss = "freeze", pos = "verb", field = "nature", stability = 4, frequency = 4, swadesh = true, comes_from = "inside" },
     { id = "swell", gloss = "swell", pos = "verb", field = "eating and the body", stability = 4, frequency = 5, swadesh = true },
     { id = "sun", gloss = "sun", pos = "noun", field = "sky and weather", stability = 2, frequency = 2, swadesh = true, made = ["day eye"] },
     { id = "moon", gloss = "moon", pos = "noun", field = "sky and weather", stability = 2, frequency = 3, swadesh = true },
@@ -201,7 +209,8 @@ concepts = [
     { id = "smoke", gloss = "smoke", pos = "noun", field = "fire", stability = 3, frequency = 4, swadesh = true, made = ["fire cloud", "fire fog"] },
     { id = "fire", gloss = "fire", pos = "noun", field = "fire", stability = 2, frequency = 2, swadesh = true },
     { id = "ash", gloss = "ash", pos = "noun", field = "fire", stability = 3, frequency = 4, swadesh = true, made = ["fire dust"] },
-    { id = "burn", gloss = "burn", pos = "verb", field = "fire", stability = 3, frequency = 3, swadesh = true },
+    { id = "burn", gloss = "burn", pos = "verb", field = "fire", stability = 3, frequency = 3, swadesh = true, comes_from = "outside" },
+    { id = "burn_tr", gloss = "burn (something)", pos = "verb", field = "fire", stability = 4, frequency = 3, with_object = "burn" },
     { id = "road", gloss = "road, path", pos = "noun", field = "earth and water", stability = 3, frequency = 3, swadesh = true, made = ["place: walk", "action: walk"] },
     { id = "mountain", gloss = "mountain", pos = "noun", field = "earth and water", stability = 3, frequency = 3, swadesh = true },
     { id = "red", gloss = "red", pos = "adjective", field = "colour", stability = 3, frequency = 3, swadesh = true },
@@ -346,7 +355,8 @@ concepts = [
     { id = "grave", gloss = "grave", pos = "noun", field = "life and death", stability = 4, frequency = 4, made = ["dead house", "place: bury", "death house"] },
     { id = "bury", gloss = "bury", pos = "verb", field = "life and death", stability = 4, frequency = 4 },
     { id = "grow", gloss = "grow", pos = "verb", field = "life and death", stability = 3, frequency = 3 },
-    { id = "wake", gloss = "wake", pos = "verb", field = "life and death", stability = 3, frequency = 3 },
+    { id = "wake", gloss = "wake", pos = "verb", field = "life and death", stability = 3, frequency = 3, comes_from = "inside" },
+    { id = "wake_tr", gloss = "wake (someone)", pos = "verb", field = "life and death", stability = 4, frequency = 3, with_object = "wake" },
     { id = "dream", gloss = "dream", pos = "noun", field = "life and death", stability = 3, frequency = 4, made = ["sleep see"] },
     { id = "young", gloss = "young", pos = "adjective", field = "life and death", stability = 3, frequency = 3 },
     { id = "naked", gloss = "naked", pos = "adjective", field = "clothing", stability = 3, frequency = 4, made = ["lacking: clothes"] },
@@ -399,14 +409,16 @@ concepts = [
     { id = "send", gloss = "send", pos = "verb", field = "motion", stability = 4, frequency = 3, made = ["causative: go"] },
     { id = "bring", gloss = "bring", pos = "verb", field = "motion", stability = 4, frequency = 2, made = ["causative: come"] },
     { id = "cross", gloss = "cross", pos = "verb", field = "motion", stability = 5, frequency = 3 },
-    { id = "sink", gloss = "sink", pos = "verb", field = "motion", stability = 4, frequency = 4, made = ["causative: fall"] },
+    { id = "sink", gloss = "sink", pos = "verb", field = "motion", stability = 4, frequency = 4, comes_from = "inside" },
+    { id = "sink_tr", gloss = "sink (something)", pos = "verb", field = "motion", stability = 4, frequency = 4, with_object = "sink" },
     { id = "fast", gloss = "fast", pos = "adjective", field = "motion", stability = 4, frequency = 3 },
     { id = "journey", gloss = "journey", pos = "noun", field = "trade and travel", stability = 5, frequency = 3, made = ["action: go", "long road"] },
 
     # Actions and crafts.
-    { id = "break", gloss = "break", pos = "verb", field = "actions", stability = 3, frequency = 3 },
-    { id = "open", gloss = "open", pos = "verb", field = "actions", stability = 4, frequency = 2 },
-    { id = "close", gloss = "close", pos = "verb", field = "actions", stability = 4, frequency = 3 },
+    { id = "break", gloss = "break", pos = "verb", field = "actions", stability = 3, frequency = 3, comes_from = "outside" },
+    { id = "break_tr", gloss = "break (something)", pos = "verb", field = "actions", stability = 4, frequency = 3, with_object = "break" },
+    { id = "open", gloss = "open", pos = "verb", field = "actions", stability = 4, frequency = 2, comes_from = "outside" },
+    { id = "close", gloss = "close", pos = "verb", field = "actions", stability = 4, frequency = 3, comes_from = "outside" },
     { id = "cover", gloss = "cover", pos = "verb", field = "actions", stability = 4, frequency = 3 },
     { id = "hide", gloss = "hide", pos = "verb", field = "actions", stability = 4, frequency = 3 },
     { id = "put", gloss = "put", pos = "verb", field = "actions", stability = 4, frequency = 1 },

@@ -1476,6 +1476,11 @@
           "const": "giving"
         },
         {
+          "description": "\"The house burned\" and \"he burned the house\".",
+          "type": "string",
+          "const": "verb_pairs"
+        },
+        {
           "description": "\"The water is cold.\"",
           "type": "string",
           "const": "quality"
@@ -6279,6 +6284,26 @@
           "description": "Gave the son with a knife.",
           "type": "string",
           "const": "recipient_as_object"
+        },
+        {
+          "description": "The house burned, he burned-CAUS the house.",
+          "type": "string",
+          "const": "causative"
+        },
+        {
+          "description": "The house burned-PASS, he burned the house.",
+          "type": "string",
+          "const": "anticausative"
+        },
+        {
+          "description": "The same verb in both, as in English.",
+          "type": "string",
+          "const": "labile"
+        },
+        {
+          "description": "Two verbs that have nothing to do with each other.",
+          "type": "string",
+          "const": "two_roots"
         },
         {
           "description": "The water colds: an adjective used as a verb.",
