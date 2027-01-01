@@ -5,6 +5,7 @@ pub mod construction;
 pub mod copula;
 pub mod functions;
 pub mod inflection;
+pub mod reflexive;
 pub mod syntax;
 pub mod terms;
 
@@ -788,6 +789,13 @@ pub fn draw_constructions(
     let has = |c: Category, g: &Gram| morphology.has(c, g);
     let patterns = construction::draw_constructions(&data.constructions, &has, stream);
     let identity = patterns.get(&construction::Construction::Identity).copied();
+    let reflexive = patterns
+        .get(&construction::Construction::Reflexive)
+        .copied();
+    if reflexive::takes_noun(reflexive) {
+        let mut rng = stream("grammar/reflexive");
+        grammar.syntax.reflexive = data.reflexive.draw(&|_| true, &mut rng);
+    }
     grammar.syntax.constructions = patterns;
     grammar.syntax.copula = data.copula.first(identity, &mut stream("grammar/copula"));
     let mut rng = stream("grammar/negation");

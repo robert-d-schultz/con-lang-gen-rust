@@ -70,6 +70,7 @@ fn event_name(e: &GrammarEvent) -> String {
         GrammarEvent::ClassEmptied { .. } => "class emptied".into(),
         GrammarEvent::PatternChanged { construction, .. } => format!("pattern: {construction:?}"),
         GrammarEvent::LinkerChanged { linker, .. } => format!("linker: {linker:?}"),
+        GrammarEvent::ReflexiveChanged { .. } => "reflexive".into(),
         GrammarEvent::CopulaChanged { .. } => "copula".into(),
         GrammarEvent::ClassifierArose { .. } => "classifier arose".into(),
         GrammarEvent::ClassifierLost { .. } => "classifier lost".into(),

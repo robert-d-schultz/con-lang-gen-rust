@@ -76,5 +76,6 @@ Finished on 24 December 2026.
 | 36 | The constructions `quality` and `identity`, and the `copula` with its changes |
 | 37 | Markers that go over to another value, the recent past, negation in two parts and the word that negates |
 | 38 | Gender and number of pronouns, the person of a pronoun's sample paradigm, the construction `address`, and the events of the inclusive *we* |
+| 39 | The constructions `reflexive` and `reciprocal`, the noun that stands for oneself, and the voices `REFL` and `RECP` |
 
 Number 14 was skipped.

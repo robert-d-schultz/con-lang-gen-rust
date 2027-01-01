@@ -467,6 +467,31 @@ There is no marker for ((( w.without_modal ))).
 ((* if c.antipassive *))
 The antipassive leaves the object unsaid, and its subject is that of an intransitive verb.
 ((* endif *))
+((* elif id == "reflexive" *))
+((* if c.reflexive == "verb" *))
+((( say(key ~ "/reflexive-verb", plain=[
+  "Verbs have a reflexive, for what somebody does to themselves. It takes no object.",
+  "That somebody acts on themselves is marked on the verb, by the reflexive, and there is no object.",
+]) )))
+((* elif c.reflexive == "word" *))
+((* if c.reflexive_word == "self" *))
+Somebody who acts on themselves is their own object, by a word that has no other sense, `self'.
+((* else *))
+The word for `((( c.reflexive_word )))' has become a reflexive pronoun. As the object, without a possessor, it stands for the subject.
+((* endif *))
+((* else *))
+To act on oneself is to act on one's `((( c.reflexive_word )))': this noun, with a pronoun for its possessor, is the object.
+((* endif *))
+((* elif id == "reciprocal" *))
+((* if c.reciprocal == "verb" *))
+What two do to each other has a form of the verb for it, the reciprocal.
+((* elif c.reciprocal == "same" *))
+What two do to each other is said ((( "with the reflexive of the verb, too" if c.reflexive == "verb" else "in the same way as what somebody does to themselves" ))), and only the context tells the one from the other.
+((* elif c.reciprocal == "clauses" *))
+There is nothing that means `each other'. It takes two clauses, in each of which one acts on the other.
+((* else *))
+The word for `other' is the object of two who act on each other.
+((* endif *))
 ((* elif id == "causation" *))
 ((* if c.causative *))
 ((* set k = variant(key ~ "/causative", 3) *))
@@ -748,6 +773,8 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((( part("Possibility and necessity", body) )))
 ((* set body *))
 ((( told(["voice"], ["passive", "antipassive"]) )))
+((( told(["reflexive"], ["reflexive"]) )))
+((( told(["reciprocal"], ["reciprocal"]) )))
 ((( told(["causation"], ["causative"]) )))
 ((( told(["command"], ["command"]) )))
 ((( told(["prohibition"], ["prohibition"]) )))

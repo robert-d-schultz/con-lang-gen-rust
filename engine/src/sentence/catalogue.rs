@@ -82,6 +82,24 @@ impl Np {
             possessor: None,
             relative: None,
             and: None,
+            worn: None,
+        }
+    }
+}
+
+/// What a noun says as a pronoun.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Worn {
+    Oneself,
+    EachOther,
+}
+
+impl Worn {
+    #[must_use]
+    pub const fn gloss(self) -> &'static str {
+        match self {
+            Self::Oneself => "REFL",
+            Self::EachOther => "RECP",
         }
     }
 }
@@ -117,6 +135,9 @@ pub struct Np {
     pub possessor: Option<Box<Np>>,
     pub relative: Option<Box<Clause>>,
     pub and: Option<Box<Np>>,
+    /// Whether it is a noun that does the work of a pronoun, and so has no
+    /// article.
+    pub worn: Option<Worn>,
 }
 
 #[derive(Deserialize)]
@@ -202,6 +223,7 @@ impl TryFrom<RawNp> for Np {
             possessor: raw.of,
             relative: raw.relative,
             and: raw.and,
+            worn: None,
         })
     }
 }
@@ -289,6 +311,10 @@ pub enum VoiceKind {
     Passive,
     /// Who does it matters, and to what is not said.
     Antipassive,
+    /// The doers do it to themselves.
+    Reflexive,
+    /// They do it to each other.
+    Reciprocal,
 }
 
 /// The part of a clause that answers a question.
@@ -367,6 +393,12 @@ pub struct Clause {
     pub command: bool,
     #[serde(default)]
     pub voice: Option<VoiceKind>,
+    /// That the subject does it to itself.
+    #[serde(default)]
+    pub reflexive: bool,
+    /// That the two of the subject do it to each other.
+    #[serde(default)]
+    pub reciprocal: bool,
     #[serde(default)]
     pub focus: Option<FocusPart>,
     #[serde(default)]
@@ -443,6 +475,8 @@ impl Clause {
             exists: false,
             command: false,
             voice: None,
+            reflexive: false,
+            reciprocal: false,
             focus: None,
             modal: None,
             auxiliary: None,
@@ -769,6 +803,9 @@ impl SentenceData {
                 let first = letters.next().map(|c| c.to_uppercase().to_string());
                 first.unwrap_or_default() + letters.as_str()
             }
+            "self" if e.he.contains(id) => "himself".to_owned(),
+            "self" if e.she.contains(id) => "herself".to_owned(),
+            "self" => "itself".to_owned(),
             "a" if word.starts_with(['a', 'e', 'i', 'o', 'u']) => format!("an {word}"),
             "a" => format!("a {word}"),
             other => return Err(format!("unknown form {other:?}")),

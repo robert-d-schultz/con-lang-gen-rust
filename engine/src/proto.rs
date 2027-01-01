@@ -8,7 +8,7 @@ use crate::grammar;
 use crate::grammar::Lever;
 use crate::grammar::terms::MorphType;
 use crate::language::{Language, occurring_segments};
-use crate::lexicon::catalogue::ConceptId;
+use crate::lexicon::catalogue::{Concept, ConceptId};
 use crate::lexicon::forms::FormMaker;
 use crate::lexicon::{self, formation, numerals};
 use crate::phonology::inventory::{self, Inventory};
@@ -93,7 +93,15 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
     }
     lexicon.lexemes.retain(|l| !l.concepts.is_empty());
     if stream("grammar/pronouns/inclusive").chance(cat.grammar.pronouns.inclusive) {
-        lexicon::add_clusivity(&cat.lexicon, &maker, seed, "proto/lexicon", &mut lexicon);
+        let called = |c: &Concept| c.only_with_clusivity;
+        lexicon::add_called_for(
+            &cat.lexicon,
+            &called,
+            &maker,
+            seed,
+            "proto/lexicon",
+            &mut lexicon,
+        );
     }
     let mut grammar = grammar::generate(&cat.grammar, &lexicon, &maker, &stream);
     grammar::draw_linkers(
@@ -104,6 +112,17 @@ pub(crate) fn generate(seed: Seed, cat: &Catalogue, unknown: &BTreeSet<ConceptId
     let words = (&cat.grammar, &cat.functions);
     grammar::draw_function_words(words, &mut grammar, (&lexicon, &maker), &stream);
     grammar::draw_constructions(words, &mut grammar, &stream);
+    // The words that the grammar asks for.
+    let reflexive = grammar.syntax.reflexive.as_ref();
+    let called = |c: &Concept| c.only_as_reflexive && reflexive == Some(&c.id);
+    lexicon::add_called_for(
+        &cat.lexicon,
+        &called,
+        &maker,
+        seed,
+        "proto/lexicon",
+        &mut lexicon,
+    );
     let mut numerals = numerals::generate(
         &cat.numerals,
         &cat.lexicon,

@@ -47,6 +47,10 @@ pub enum Construction {
     Identity,
     /// How one speaks to somebody with respect.
     Address,
+    /// "The woman washed herself."
+    Reflexive,
+    /// "The man and the woman saw each other."
+    Reciprocal,
 }
 
 /// A way to say one of them.
@@ -134,6 +138,19 @@ pub enum Pattern {
     PoliteThey,
     /// 'The lord', in place of a pronoun.
     Title,
+    /// With a form of the verb.
+    OnVerb,
+    /// Washed self, or washed body: a noun without a possessor, as if it were
+    /// a pronoun.
+    OwnWord,
+    /// Washed her body.
+    PossessedNoun,
+    /// Saw other.
+    OtherWord,
+    /// As if they did it to themselves.
+    AsReflexive,
+    /// The man saw the woman, and the woman saw the man.
+    TwoClauses,
 }
 
 /// A word that introduces a kind of clause.
@@ -182,6 +199,10 @@ pub struct Classifier {
 pub struct PatternData {
     pub pattern: Pattern,
     pub weight: u32,
+    /// Whether a language that comes to have what it needs takes to it at
+    /// once.
+    #[serde(default)]
+    pub always: bool,
     /// A value the grammar must have for it.
     #[serde(default)]
     pub needs: Option<(Category, Gram)>,

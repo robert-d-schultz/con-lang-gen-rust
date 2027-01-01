@@ -188,13 +188,30 @@ systems = [
 [[inflections]]
 name = "voice"
 pos = "verb"
-p = 0.4                        # WALS 107A: a passive in ~43%; WALS 108A: an
-rank = 0                       # antipassive in ~25%, mostly where ergative
+p = 0.6                        # WALS 107A: a passive in ~43%; WALS 108A: an
+rank = 0                       # antipassive in ~25%, mostly where ergative.
+# That a reflexive is marked on the verb in some 40% and a reciprocal in some
+# 20% are guesses.
 systems = [
-    { values = ["ACT", "PASS"], weight = 1, alignment = "accusative" },
-    { values = ["ACT", "PASS"], weight = 1, alignment = "neutral" },
-    { values = ["ACT", "PASS"], weight = 2, alignment = "ergative" },
-    { values = ["ACT", "ANTIP"], weight = 3, alignment = "ergative" },
+    { values = ["ACT", "REFL"], weight = 3, alignment = "accusative" },
+    { values = ["ACT", "REFL", "RECP"], weight = 2, alignment = "accusative" },
+    { values = ["ACT", "RECP"], weight = 1, alignment = "accusative" },
+    { values = ["ACT", "PASS"], weight = 6, alignment = "accusative" },
+    { values = ["ACT", "PASS", "REFL"], weight = 5, alignment = "accusative" },
+    { values = ["ACT", "PASS", "REFL", "RECP"], weight = 3, alignment = "accusative" },
+    { values = ["ACT", "REFL"], weight = 3, alignment = "neutral" },
+    { values = ["ACT", "REFL", "RECP"], weight = 2, alignment = "neutral" },
+    { values = ["ACT", "RECP"], weight = 1, alignment = "neutral" },
+    { values = ["ACT", "PASS"], weight = 6, alignment = "neutral" },
+    { values = ["ACT", "PASS", "REFL"], weight = 5, alignment = "neutral" },
+    { values = ["ACT", "PASS", "REFL", "RECP"], weight = 3, alignment = "neutral" },
+    { values = ["ACT", "REFL"], weight = 3, alignment = "ergative" },
+    { values = ["ACT", "REFL", "RECP"], weight = 2, alignment = "ergative" },
+    { values = ["ACT", "RECP"], weight = 1, alignment = "ergative" },
+    { values = ["ACT", "PASS"], weight = 4, alignment = "ergative" },
+    { values = ["ACT", "PASS", "REFL"], weight = 3, alignment = "ergative" },
+    { values = ["ACT", "ANTIP"], weight = 6, alignment = "ergative" },
+    { values = ["ACT", "ANTIP", "REFL"], weight = 4, alignment = "ergative" },
 ]
 
 # Forms of the verb that show no tense, mood or person. WALS 70A: a form of
@@ -659,6 +676,44 @@ patterns = [
     { pattern = "title", weight = 7, becomes = ["plain_you"] },
 ]
 
+# A language whose verb has a reflexive uses it. The shares of the others are
+# guesses.
+[[constructions]]
+name = "reflexive"
+per_millennium = 0.15
+apart = true
+patterns = [
+    { pattern = "on_verb", weight = 10000, needs = ["voice", "REFL"], always = true },
+    { pattern = "own_word", weight = 5, becomes = ["possessed_noun"] },
+    { pattern = "possessed_noun", weight = 6, becomes = ["own_word"] },
+]
+
+# WALS 106A: the reciprocal is unlike the reflexive in 99 languages, like it in
+# 44, both in 16, and there is none in 16. Those of both kinds are shared out
+# evenly, and those marked on the verb left out.
+[[constructions]]
+name = "reciprocal"
+per_millennium = 0.15
+apart = true
+patterns = [
+    { pattern = "on_verb", weight = 20000, needs = ["voice", "RECP"], always = true },
+    { pattern = "other_word", weight = 72, becomes = ["as_reflexive", "two_clauses"] },
+    { pattern = "as_reflexive", weight = 52, becomes = ["other_word"] },
+    { pattern = "two_clauses", weight = 16, becomes = ["other_word"] },
+]
+
+# The nouns that come to stand for oneself: most often 'body' and 'head'
+# (Heine & Kuteva 2002). Where the word is `self`, nobody knows any more what
+# it was. The weights are guesses.
+[reflexive]
+renewed_per_millennium = 0.05
+words = [
+    { value = "body", weight = 8 },
+    { value = "head", weight = 5 },
+    { value = "skin", weight = 1 },
+    { value = "self", weight = 6 },
+]
+
 # WALS 55A: numeral classifiers in 140 languages of 400, hardly ever beside
 # gender. The words are those they are known to come from (Aikhenvald 2000).
 # The kinds stand in tiers: a language that sorts things by shape also sorts
@@ -788,6 +843,8 @@ POSS = "possessor"
 ACT = "active"
 PASS = "passive"
 ANTIP = "antipassive"
+REFL = "reflexive"
+RECP = "reciprocal"
 FIN = "finite"
 IMP = "imperative"
 PROH = "prohibitive"

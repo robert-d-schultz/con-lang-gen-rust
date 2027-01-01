@@ -190,6 +190,9 @@ pub struct Syntax {
     /// The copula, if there is one in any tense.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub copula: Option<Copula>,
+    /// The concept whose word stands for oneself as an object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reflexive: Option<ConceptId>,
 }
 
 /// What a word does in a clause.
@@ -320,6 +323,7 @@ impl Syntax {
             article_stacks: false,
             modals: Vec::new(),
             copula: None,
+            reflexive: None,
         }
     }
 

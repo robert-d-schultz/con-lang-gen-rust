@@ -186,6 +186,7 @@ impl State<'_> {
             | GrammarEvent::LinkerChanged { .. }
             | GrammarEvent::CopulaChanged { .. }
             | GrammarEvent::NegationDoubled { .. }
+            | GrammarEvent::ReflexiveChanged { .. }
             | GrammarEvent::ClassifierArose { .. }
             | GrammarEvent::ClassifierLost { .. }
             | GrammarEvent::ClassifierUseGained { .. }

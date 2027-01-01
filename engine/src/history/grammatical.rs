@@ -17,6 +17,7 @@ use crate::grammar::catalogue::Traits;
 use crate::grammar::construction::{Classifier, Construction, Linker, Pattern, PatternData};
 use crate::grammar::copula::Copula;
 use crate::grammar::functions::{self, Auxiliary, ClassifierUse, Range};
+use crate::grammar::reflexive::takes_noun;
 use crate::grammar::terms::{BasicOrder, Category, Host, INCLUSIVE, Person, PolarQuestion};
 use crate::grammar::{Lever, Niche, PARADIGM_CONCEPTS, Placement, SoundPair, Source, person_of};
 use crate::lexicon::catalogue::ConceptId;
@@ -129,6 +130,7 @@ pub(super) fn run_epoch(
     d.with(&mut apart, |d| {
         d.patterns(true);
         d.copula();
+        d.reflexive();
     });
 }
 
@@ -1064,7 +1066,11 @@ impl<'a> Draw<'a, '_, '_> {
                 let has = |k: Category, g: &Gram| self.state.morphology.has(k, g);
                 c.open(&has, &self.state.syntax.constructions)
             };
+            let best = open.iter().find(|p| p.always);
             let next = match now.and_then(|n| open.iter().find(|p| p.pattern == n)) {
+                Some(_) if best.is_some_and(|b| Some(b.pattern) != now) => {
+                    (Cause::Drift, best.map(|p| p.pattern))
+                }
                 // The best pattern leaves no room for others.
                 Some(p) => {
                     // What the branch has given up does not come back.
@@ -1131,6 +1137,30 @@ impl<'a> Draw<'a, '_, '_> {
         };
         if let Some(to) = to {
             self.enact(Cause::Drift, GrammarEvent::CopulaChanged { from, to });
+        }
+    }
+
+    /// The noun that stands for oneself, found and renewed.
+    fn reflexive(&mut self) {
+        let pattern = self.state.syntax.pattern(Construction::Reflexive);
+        if !takes_noun(pattern) {
+            return;
+        }
+        let data = &self.cat.grammar.reflexive;
+        let from = self.state.syntax.reflexive.clone();
+        if from.is_some() && !self.happens(data.renewed_per_millennium) {
+            return;
+        }
+        let left = |c: &ConceptId| {
+            let mut all = self.log.iter();
+            all.any(|x| {
+                matches!(&x.event, GrammarEvent::ReflexiveChanged { from: Some(f), .. } if f == c)
+            })
+        };
+        let words = &self.now.words;
+        let free = |c: &ConceptId| words.contains_key(c) && Some(c) != from.as_ref() && !left(c);
+        if let Some(to) = data.draw(&free, self.rng) {
+            self.enact(Cause::Drift, GrammarEvent::ReflexiveChanged { from, to });
         }
     }
 
@@ -1389,8 +1419,14 @@ impl<'a> Draw<'a, '_, '_> {
         let all = clines
             .iter()
             .flat_map(|c| c.sources.iter().map(move |s| (c, s)));
+        // Only the noun that stands for oneself becomes a mark of it.
+        let reflexive = self.state.syntax.reflexive.as_ref();
+        let leads = move |c: &Cline, s: &ConceptId| c.gram.0 != "REFL" || reflexive == Some(s);
         let negator = self.state.syntax.negator.as_ref();
         let word = |(c, concept): (&'c Cline, &ConceptId)| {
+            if !leads(c, concept) {
+                return None;
+            }
             // What says 'not' may be another word by now.
             let negates = concept.0 == "not";
             let concept = negator.filter(|_| negates).unwrap_or(concept);
