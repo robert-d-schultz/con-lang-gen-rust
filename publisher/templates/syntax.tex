@@ -260,9 +260,9 @@ The possessor is ((* if m.possessor_by_case *))marked by the genitive case((* el
 ((* endif *))
 ((* elif id == "joined_nouns" *))
 ((* if c.joining == "with_for_nouns" *))
-Two nouns are joined by the word for `with', not by that for `and'((* if c.reciprocal != "two_clauses" *))((( at(["reciprocal"]) )))((* endif *)).
+Two nouns are joined by the word for `with', not by that for `and'.
 ((* elif c.joining == "same_word" *))
-The word for `and' joins two nouns as it does clauses((* if c.reciprocal != "two_clauses" *))((( at(["reciprocal"]) )))((* endif *)).
+The word for `and' joins two nouns as it does clauses.
 ((* endif *))
 ((* elif id == "degree" *))
 ((* if c.very *))
@@ -721,7 +721,13 @@ The verb belongs with its object, as the tree in Figure~\ref{fig:((( key )))-tre
 ((* set body *))
 ((( told(["voice"], ["passive", "antipassive"]) )))
 ((( told(["reflexive"], ["reflexive"]) )))
+((= Said in two clauses, "each other" has no nouns that are joined. =))
+((* if l.facts.constructions.reciprocal == "two_clauses" *))
 ((( told(["reciprocal"], ["reciprocal"]) )))
+((( told(["joined_nouns"], []) )))
+((* else *))
+((( told(["reciprocal", "joined_nouns"], ["reciprocal"]) )))
+((* endif *))
 ((( told(["causation"], ["causative"]) )))
 ((( told(["command"], ["command"]) )))
 ((( told(["prohibition"], ["prohibition"]) )))
@@ -752,7 +758,6 @@ In the tree in Figure~\ref{fig:((( key )))-tree}, \ipa{Ø} marks the place of th
 ((* endif *))
 ((( told(["complements"], ["complement"]) )))
 ((( told(["joining"], ["coordination"]) )))
-((( told(["joined_nouns"], []) )))
 ((( told(["chaining"], ["chain"]) )))
 ((( told(["conjunctions"], ["cause", "condition"]) )))
 ((( told(["time"], ["time_clause"]) )))
