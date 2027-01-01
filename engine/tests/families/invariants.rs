@@ -1771,8 +1771,12 @@ fn acting_on_oneself_follows_the_patterns() {
             let (morphology, syntax) = (&lang.grammar.morphology, &lang.grammar.syntax);
             let at = format!("seed {seed} {}", node.id);
             let has = |g: &str| morphology.has(Category::Voice, &Gram(g.to_owned()));
-            // An affix that has worn away shows nothing.
-            let heard = |g: &str| morphology.is_heard(Category::Voice, &Gram(g.to_owned()));
+            // An affix that has worn away shows nothing, and a change of the
+            // stem not in every word.
+            let heard = |g: &str| {
+                let mut all = morphology.exponents.iter();
+                all.any(|e| e.gloss() == g && e.is_overt() && e.process.is_none())
+            };
             let find = |id: &str| lang.sentences.examples.iter().find(|s| s.id == id);
             let id_of = |c: &str| lang.lexicon.for_concept(c).map(|l| l.id);
             let says = |s: &Sentence, c: &str| s.words.iter().any(|w| w.lexeme == id_of(c));

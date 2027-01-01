@@ -135,6 +135,10 @@ pub(super) fn draw(
     let mut changes = Vec::new();
     for concept in &cat.lexicon.concepts {
         let old = ground.owner.get(&concept.id).copied();
+        // A word that the language has no use for takes no draw.
+        if old.is_none() && concept.only_as_reflexive {
+            continue;
+        }
         let new = old.is_none() && ground.met.contains(&concept.id) && epoch == 1;
         let new = new && cat.world.loans.contains_key(&concept.field);
         let taken = rng.chance(if new {

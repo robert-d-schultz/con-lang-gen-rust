@@ -30,7 +30,7 @@ The **copula** (`copula.rs`) is the word that links a subject to a noun. It is t
 
 An adjective as predicate is a verb, or is linked as a noun is, or only the few common ones are. Verbs are far commoner in languages without a past tense, so the weights of the patterns go by that.
 
-What somebody does to **themselves** is a form of the verb, if there is one, and otherwise takes a noun such as *body* or *head* (`reflexive.rs`): with a possessor, or without one once it does the work of a pronoun. Only a language that starts out with a word *self* has one. What two do to **each other** has a form of the verb or the word *other*, is said like the reflexive, or takes two clauses.
+What somebody does to **themselves** is a form of the verb, if there is one, and otherwise takes a noun such as *body* or *head* (`reflexive.rs`): with a possessor, or without one once it does the work of a pronoun. The word *self* has no known origin, so it is only ever inherited from the proto-language. What two do to **each other** has a form of the verb or the word *other*, is said like the reflexive, or takes two clauses.
 
 ## Function words
 
