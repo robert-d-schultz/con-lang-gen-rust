@@ -916,8 +916,8 @@ fn run_epochs(
             pace: pace(cat, branch, (epoch, date_bp), &neighbours),
             neighbours,
         };
-        let mut apart = stream(&format!("grammar/apart/{epoch}"));
-        let rngs = (&mut grammar_rng, &mut apart);
+        let apart = |c| stream(&format!("grammar/apart/{c:?}/{epoch}"));
+        let rngs = (&mut grammar_rng, &apart as &dyn Fn(_) -> _);
         grammatical::run_epoch(cat, &now, state, rngs, &mut grammar_changes);
         state.ease_inflection();
     }
