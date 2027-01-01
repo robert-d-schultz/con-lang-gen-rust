@@ -80,7 +80,7 @@ For each phoneme of ((( proto ))), Table~\ref{tab:comp-corr} lists what it becam
 Outcomes found in under a tenth of those words are in parentheses, and \ipa{Ø} marks loss. Where one law explains most of the words with an outcome and few of the others, the table adds in small type where it applied, as the surroundings were at the time. The laws it names by number are those of the language at the head of the column, unless it names another; they are given in the section on its history in its own chapter.
 
 \begin{landscape}
-{\small
+{\small\setlength{\tabcolsep}{4pt}
 ((* set head *))\textit{((( proto )))} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
 \begin{longtable}{@{}l*{((( n )))}{L{((( c.widths.reflex|safe )))}}@{}}
 \caption{Reflexes of the ((( proto ))) phonemes}\label{tab:comp-corr}\\
@@ -111,7 +111,7 @@ Of ((( proto )))'s words, ((( (c.sets - c.innovations)|share(v.proto.lexeme_coun
 A word keeps its place in the table even where its meaning has shifted; the gloss is that of ((( proto ))).
 
 \begin{landscape}
-{\footnotesize
+{\footnotesize\setlength{\tabcolsep}{4pt}
 ((* set head *))\textit{((( proto )))} & \textit{gloss} ((* for l in c.languages *))& \textit{((( l )))} ((* endfor *))\\((* endset *))
 \begin{longtable}{@{}L{0.12\linewidth}L{0.11\linewidth}*{((( n )))}{L{((( c.widths.cognate|safe )))}}@{}}
 \caption{Cognate sets going back to ((( proto )))}\label{tab:comp-cognates}\\

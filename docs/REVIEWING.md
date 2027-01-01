@@ -1,6 +1,6 @@
 # Reviewing the books
 
-The tests see that a book agrees with its record. They don't see that it reads badly, or that a colleague would not believe it. For that somebody has to read it, as a referee reads a manuscript. Four such readings have been done, and most of the checks below come from what they found.
+The tests see that a book agrees with its record. They don't see that it reads badly, or that a colleague would not believe it. For that somebody has to read it, as a referee reads a manuscript. Five such readings have been done, and most of the checks below come from what they found.
 
 ## How
 
@@ -19,6 +19,7 @@ The tests see that a book agrees with its record. They don't see that it reads b
 - The introduction and the chapters tell the same story.
 - Nobody knows what they could not know: words without descendants, the name an unwritten people gave itself, how much of a reconstruction is "right".
 - A translation says what the sentence says.
+- What one section says, no other denies. If no word joins clauses, no chain of actions is "joined with *and*".
 - No text is lost. An overfull `\vbox` of more than a line or two in the log means that a page ran off the paper.
 - What was so and what is so are told apart: an ancestor's script *was* written with a brush, and a loan that was lost again is counted nowhere.
 
@@ -29,6 +30,8 @@ The tests see that a book agrees with its record. They don't see that it reads b
 - Case stands outside definiteness. Combinations that hardly occur, such as VO with the relative clause first, stay rare.
 - Restricted marking is restricted: "what" is neither definite nor animate.
 - Replaced words have sources, most of all pronouns and question words.
+- A change can go both ways, or what it leads to is made anew somewhere else. Something that only ever gets commoner, or only rarer, ends far from the world in a few thousand years. `survey` shows it: compare proto-languages with living ones.
+- What English does by chance is not done everywhere: *burn* with and without an object, *be* for everything, two objects after *give*.
 - The basic order is the one used most. A language does not give a pattern up and take it back within a thousand years.
 - A word is of the part of speech of its meaning: "with" is no noun, though it was "friend" once.
 - Sounds in loans become what a speaker would hear: an unknown rhotic a liquid, not a stop.
@@ -69,7 +72,7 @@ Length is not a fault.
 
 ## Past readings
 
-All were in December 2026. Counts are over seeds 1–40.
+The first four were in December 2026. Counts are over seeds 1–40 unless it says otherwise.
 
 **First, an editor.** Seeds 42 and 7. The order of the laws and the dating of loans were found convincing. The faults were false statements, languages with almost the same name, laws nobody could read, and repetition.
 
@@ -110,3 +113,23 @@ It also brought textbook notation for rules, the comparison of the grammars, kin
 | the sentence most often repeated in seeds 1–8, captions aside | 71 times | 24 times |
 
 It also brought periods in place of single dates, chains of displacement told in one sentence, standard names for 16 laws, `Ø` for zero, the words that changed their part of speech ("the noun for *friend* is now the adposition for *with*"), and more phrasings for what each chapter says.
+
+**Fifth, the whole program.** On 31 December 2026 the code, the data, the records and the books were reviewed together, which brought 83 findings; all were dealt with by 1 January 2027, in record versions 34 to 44. Most of what was wrong with the languages had drifted there: each step of a branch was believable, but nothing led back. Seeds 314 and 905 were read at the end. Counts are over the living languages of 300 families.
+
+| | before | after |
+| --- | --- | --- |
+| front rounded vowels (7% in the world) | 44% | 9% |
+| dental fricatives (8%) | 28% | 8% |
+| [ɸ] beside [f] | 19% | 1% |
+| numbers that sound alike | 6% | 0 |
+| a verb *have* for possession | 51% | 24% |
+| a word for *than* in comparisons | 34% | 13% |
+| demonstrative after the noun, where the adjective is before it | 54% | 8% |
+| numeral after the noun, where the adjective is before it | 56% | 11% |
+| case in SVO languages, against SOV | 53%, 58% | 35%, 67% |
+| agreeing verbs without tense, aspect or mood | 15% | 0 |
+| gender without number | 13% | 0 |
+| verbs that agree with the object, of those that agree | 0 | 60% |
+| pronouns with gender, of languages with gender | 0 | 83% |
+
+It also brought the patterns for *give*, the copula, reflexives and reciprocals, *and*, *very* and *too*, pairs such as *burn* and *burn something*, possessors that must be named, the inclusive *we* and polite address, a past tense that can come back, a section on what the forms are used for, an English finder list, a gazetteer, and reflexes in the lexicon of the proto-language.

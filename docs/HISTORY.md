@@ -40,6 +40,7 @@ Finished on 24 December 2026.
 - One romanization for the whole family, with a history of its own.
 - All land is settled, and migrations drive others out. Realms and empires. Lands with a real shape and moving boundaries. Maps of peoples only. The states of today.
 - Four critical readings and what came of them; see [REVIEWING.md](REVIEWING.md).
+- A review of the whole program, and what came of its 83 findings (versions 34 to 44 of the record). The report and the plan are `docs/review/` at commit `7c5a65d`; the figures are in [REVIEWING.md](REVIEWING.md).
 - Signs drawn from pen movements, in place of strokes attached to a frame.
 
 ## Versions of the record

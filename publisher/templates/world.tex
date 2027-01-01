@@ -208,7 +208,7 @@ Figure~\ref{fig:spread} shows how far the family had spread by which date, and F
 ], i) ))) ((* endif *))
 ((* if p *))
 ((* if s.raid *))((* set why = ["After this attack", "this attack"] *))
-((* elif p.motive == "partition" *))((* set why = ["With the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})", "the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})"] *))
+((* elif p.motive == "partition" *))((* set why = ["With the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})"|safe, "the break-up of " ~ p.realm ~ ", the state they had ruled (Section~\\ref{sec:realms})"|safe] *))
 ((* elif p.motive == "distance" *))((* set why = ["", "distance"] *))
 ((* else *))((* set why = causes[p.motive] *))((* endif *))
 ((* set when = "" if s.raid else ", about " ~ s.date_bp|year ~ " (" ~ p.era ~ ")" *))

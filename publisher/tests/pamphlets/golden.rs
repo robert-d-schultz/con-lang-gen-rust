@@ -193,6 +193,12 @@ fn pamphlets_are_well_formed_and_deterministic() {
             !tex.contains("((("),
             "seed {seed}: unrendered template syntax"
         );
+        // No name has a backslash, so one that is printed is markup that was
+        // escaped as if it were text.
+        assert!(
+            !tex.contains("\\textbackslash"),
+            "seed {seed}: markup in the text"
+        );
         assert_eq!(
             tex,
             conlang_publisher::pamphlet_tex(r).expect("renders"),
