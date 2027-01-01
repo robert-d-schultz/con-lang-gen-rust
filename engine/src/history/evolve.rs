@@ -29,7 +29,7 @@ use crate::phonology::inventory::Inventory;
 use crate::phonology::phonotactics::Phonotactics;
 use crate::phonology::prosody::{Prosody, Rhythm};
 use crate::phonology::rule::{Frame, Rule};
-use crate::phonology::segment::Segment;
+use crate::phonology::segment::{Backness, Consonant, Manner, Place, Segment};
 use crate::phonology::tone::NamedToneRule;
 use crate::phonology::word::{Tone, Word};
 use crate::phonology::{Sounds, word_frame};
@@ -289,10 +289,28 @@ fn pace(
 
 /// How much of a load the words are under.
 fn load_of(load: Load, sounds: &BTreeSet<Segment>, words: &[&Vec<Unit>]) -> u32 {
-    let vowels = sounds.iter().filter(|s| s.is_vowel()).count();
+    let count = |of: &dyn Fn(&Segment) -> bool| sounds.iter().filter(|s| of(s)).count();
+    // The fricatives of a place that are voiceless, or voiced.
+    let fricatives = |at: Place, voiced: bool| {
+        let fits = |c: Consonant| {
+            c.manner == Manner::Fricative && c.place == at && c.phonation.is_voiced() == voiced
+        };
+        count(&|s| s.consonant().is_some_and(fits))
+    };
     let amount = match load {
-        Load::Vowels => vowels,
-        Load::Consonants => sounds.len() - vowels,
+        Load::Vowels => count(&|s| s.is_vowel()),
+        Load::Consonants => count(&|s| !s.is_vowel()),
+        Load::FrontRoundedVowels => count(&|s| {
+            let v = s.vowel();
+            v.is_some_and(|v| v.rounded && v.backness == Backness::Front)
+        }),
+        Load::DentalFricatives => {
+            fricatives(Place::Dental, false) + fricatives(Place::Dental, true)
+        }
+        Load::BilabialFricative => match fricatives(Place::Bilabial, false) {
+            0 => 0,
+            _ => 1 + fricatives(Place::Labiodental, false).min(1),
+        },
         // Rounded up, so that a single word counts.
         Load::Clusters => {
             let hard = words.iter().filter(|w| form::has_hard_cluster(w)).count();
@@ -382,9 +400,9 @@ fn run_laws(
             .collect();
         let weight = |l: &&CatalogueLaw| {
             let factor = model(l).map_or(1, |_| spread.law_factor);
-            let eases = |(p, _): &&(Pressure, u32)| Some(p.load) == l.eases;
-            let relief = loads.iter().find(eases);
-            l.weight * factor * relief.map_or(100, |(p, load)| p.relief(*load))
+            let eased = loads.iter().filter(|(p, _)| l.eases.contains(&p.load));
+            let relief = eased.map(|(p, load)| p.relief(*load)).max();
+            l.weight * factor * relief.unwrap_or(100)
         };
         // A law that would leave an inventory no language has is drawn again,
         // and so, mostly, is one that leaves a sound without its partner.
@@ -1389,6 +1407,20 @@ mod tests {
         // Each of these branches has one at least.
         assert!(laws_in(100, true, true) >= 10_000);
         assert!(laws_in(100, false, true) < 10_000);
+    }
+
+    #[test]
+    fn rare_sounds_are_a_load_of_their_own() {
+        let load = |load, sounds: &str| {
+            let sounds = crate::phonology::ipa::parse_segments(sounds).expect("parses");
+            load_of(load, &sounds.into_iter().collect(), &[])
+        };
+        assert_eq!(load(Load::FrontRoundedVowels, "aiuyyːøɯ"), 3);
+        assert_eq!(load(Load::DentalFricatives, "θðszt"), 2);
+        // [β] and [v] are not what [ɸ] is taken for.
+        assert_eq!(load(Load::BilabialFricative, "fβvp"), 0);
+        assert_eq!(load(Load::BilabialFricative, "ɸv"), 1);
+        assert_eq!(load(Load::BilabialFricative, "ɸf"), 2);
     }
 
     #[test]

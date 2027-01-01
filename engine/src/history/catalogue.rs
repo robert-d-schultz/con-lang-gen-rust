@@ -114,6 +114,12 @@ pub enum Load {
     Consonants,
     /// The percentage of words with a cluster that is hard to say.
     Clusters,
+    /// The number of front rounded vowels.
+    FrontRoundedVowels,
+    /// The number of dental fricatives.
+    DentalFricatives,
+    /// One for \[ɸ\], and one more if \[f\] is there to be told from it.
+    BilabialFricative,
 }
 
 /// How a language is kept from more and more of a [`Load`]: laws that add to
@@ -176,7 +182,7 @@ pub struct CatalogueLaw {
     pub drastic: bool,
     /// What the law makes less of.
     #[serde(default)]
-    pub eases: Option<Load>,
+    pub eases: Vec<Load>,
     /// Languages showing the change, for the data file's readers.
     #[serde(default)]
     pub example: String,

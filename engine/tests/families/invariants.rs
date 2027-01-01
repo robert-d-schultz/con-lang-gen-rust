@@ -1682,10 +1682,11 @@ fn slot(lang: &Language, s: &Sentence, x: &str) -> usize {
     });
     let concept = &choice.expect("a choice")[x];
     let lexeme = lang.lexicon.for_concept(&concept.0).map(|l| l.id);
-    // A classifier may be the same word as a noun.
+    let is_it = |w: &Token| lexeme.is_some() && w.lexeme == lexeme;
+    // A classifier may be the same word as a noun, which is then the other.
     let says = |w: &Token| w.morphs.iter().any(|m| !m.grammatical);
-    let mut words = s.words.iter();
-    let found = words.position(|w| lexeme.is_some() && w.lexeme == lexeme && says(w));
+    let noun = s.words.iter().position(|w| is_it(w) && says(w));
+    let found = noun.or_else(|| s.words.iter().position(is_it));
     found.expect("the slot's word is said")
 }
 

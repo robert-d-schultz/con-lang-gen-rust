@@ -19,7 +19,7 @@ A law is one or more rules `A > B / X _ Y`, applied in order. The catalogue has 
 
 **Believable inventories.** `keep` lists the classes that nearly every language has, such as a voiceless coronal stop or /i/. A law that would empty one is drawn again, unless it is marked `drastic`, like Hawaiian *t* > *k*. `partners` pairs sounds that seldom occur alone, such as /ɣ/ with /x/; a law that parts them only passes sometimes.
 
-**Pressure.** A crowded system resists what would crowd it more. `[[pressures]]` sets how many vowels, how many consonants and how many words with hard clusters cost nothing. A law that goes beyond is often drawn again, and one that `eases` the load is likelier the higher it is. A law that would end vowel harmony mostly fails too. Without this, living languages had far bigger inventories and more complex syllables than the languages of the world.
+**Pressure.** A crowded system resists what would crowd it more. `[[pressures]]` sets how many vowels, how many consonants and how many words with hard clusters cost nothing. A law that goes beyond is often drawn again, and one that `eases` the load is likelier the higher it is. Some sounds weigh by themselves, however few sounds there are beside them: front rounded vowels, dental fricatives, and [ɸ], above all beside [f]. Laws that make them are mostly turned away, and laws that undo them, by unrounding, stopping or a merger with [f] or [h], soon follow. A law that would end vowel harmony mostly fails too. Without this, living languages had far bigger inventories and more complex syllables than the languages of the world.
 
 ## Phoneme or allophone
 
