@@ -8,15 +8,13 @@ How to work through [IDEAS.md](IDEAS.md): what to build, in what order, and what
 | --- | --- | --- | --- |
 | 1 | Where the evidence for a proto-form is incomplete, does the book print the true form with gaps, or what the mechanical reconstruction found, mistakes and all? | The true form with gaps. `DESIGN.md` says that the book's forms are the true ones, and a wrong form would spread into every etymology. | Phase 2 |
 | 2 | Does the proto-language keep its version of the parallel text? | Yes, as an experiment in the manner of Schleicher's fable, with one sentence that says so, and gaps where the words have them. | Phase 2 |
-| 3 | May CI run on GitHub? | Yes, for every push to `master`. | Phase 1 |
-| 4 | Are the ideas under [Leave out](#leave-out) to be dropped? | Yes. They would move from IDEAS.md to "Not aimed at" in DESIGN.md, with the reason. | Phase 10 |
-| 5 | Which of the [large ones](#large-ones-each-by-itself) are wanted? | Ancestors with a literature first. Mixed settlement second. | Phase 10 |
+| 3 | Are the ideas under [Leave out](#leave-out) to be dropped? | Yes. They would move from IDEAS.md to "Not aimed at" in DESIGN.md, with the reason. | Phase 10 |
+| 4 | Which of the [large ones](#large-ones-each-by-itself) are wanted? | Ancestors with a literature first. Mixed settlement second. | Phase 10 |
 
 ## Order
 
 | Phase | What | Size | Record |
 | --- | --- | --- | --- |
-| 1 | Checks that run by themselves | small | same |
 | 2 | What the author can know | large | new version |
 | 3 | Figures for guesses | medium | data only |
 | 4 | Persons on the verb, and pronouns | medium | new version |
@@ -29,7 +27,6 @@ How to work through [IDEAS.md](IDEAS.md): what to build, in what order, and what
 
 Why this order:
 
-- **Checks first,** since every later phase changes the output of every seed.
 - **The loss filter before new grammar.** It is the largest fault of the book, and each feature built after it can say from the start what evidence it leaves. Built last, it would have to go back over all of them.
 - **Figures before grammar,** so that the rates of change are tuned once, against better targets.
 - **Sound change after grammar** and **words after sound change,** since each rests on the forms the other leaves.
@@ -43,14 +40,9 @@ Why this order:
 4. One run of `./check.sh` for each item, not for each edit ([TESTING.md](TESTING.md)). Golden changes are read for a seed or two before they are accepted, and explained in the commit.
 5. Once in the phase, at its end, `survey` over 200 families: living languages against the proto-languages and the world. A feature that drifts is mended in the same phase.
 6. The part's page is rewritten, the entry in IDEAS.md deleted, and the new record version gets its line in HISTORY.md.
-7. Before the merge `./check.sh merge`, and seed 42 built and read.
+7. Before the merge `./check.sh merge` and `./check.sh books`, and seed 42 read.
 
 Each phase can be the last one: after the merge nothing is left half done.
-
-## Phase 1: checks that run by themselves
-
-- **Books that build.** A program that builds the PDF of the golden seeds with Tectonic and fails on a missing glyph, an undefined reference, an overfull `\vbox`, or an `\hbox` too wide by more than a set amount. The log of today's seed 42 has five overfull boxes: mend them first, so that the limit can be strict. It stays out of the gate, since it needs TeX and is slow.
-- **CI.** A GitHub workflow with format, clippy and the whole suite, on Windows and on Linux. The golden digests on Linux test the promise that a seed gives the same bytes on every platform, which nothing tests now. They may turn up a real bug. The books are built on demand. Once it runs on branches too, it can take `./check.sh merge` off this machine.
 
 ## Phase 2: what the author can know
 

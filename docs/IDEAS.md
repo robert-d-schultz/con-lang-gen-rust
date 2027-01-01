@@ -62,10 +62,6 @@ What the program leaves out, and the numbers it only guesses at. What comes out 
 - Some sections (numerals, kinship, the introductions to inflection tables) have only one or two phrasings.
 - The polish pass sends ten paragraphs in a request and asks for no repetition among them, but no request knows what the others said, so a turn of phrase can still recur.
 
-## Project
-
-- No CI. Tests look at the LaTeX, but nothing checks by itself that the golden books compile without missing glyphs or undefined references, or that no table runs over the margin.
-
 ## Numbers to look up
 
 `data/` marks each guess where it stands; search for `guess`. The files that have no source at all are `word_formation.toml`, `scholarship.toml` and `family.toml`. `world.toml` names a few for what it models, but all its numbers are guesses. The guesses that would be most worth replacing by figures:

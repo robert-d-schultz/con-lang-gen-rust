@@ -36,6 +36,8 @@ How long it takes on a machine with 4 cores (January 2027):
 
 Most of what is left is building the engine (15 s), which cargo does twice, with its unit tests and without, and generating families at about a second each. That second is spread thinly over the whole engine.
 
+**On GitHub** each push runs `./check.sh merge` on Linux, Windows and macOS (`.github/workflows/check.yml`). That is the only test of the promise that a seed gives the same bytes on every platform. If a digest fails on one of them only, the output of that machine is kept with the run, under `golden-` and its name, to compare with `target/golden/`. The workflow `books`, started by hand (`gh workflow run books`), builds the PDFs and keeps them for two weeks.
+
 Four kinds of check guard the project:
 
 | Kind | Catches |
