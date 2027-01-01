@@ -1296,8 +1296,11 @@ impl<'a> Draw<'a, '_, '_> {
         let ov = syntax.order().is_ov();
         let (here, there) = (to(on(ov)), to(on(!ov)));
         // The order of verb and object is a cause where it makes the
-        // difference between a common setting and a rare one.
-        let cause = if here > Probability::SCALE / 2 && there < Probability::SCALE / 2 {
+        // difference between a common setting and a rare one, or between one
+        // that can last and one that cannot.
+        let half = Probability::SCALE / 2;
+        let lasts = self.data.drift.untenable.ppm();
+        let cause = if here > half && there < half || here >= lasts && there < lasts {
             Cause::Harmony
         } else {
             Cause::Drift
